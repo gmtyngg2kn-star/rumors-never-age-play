@@ -9,10 +9,11 @@ const air=(c,sn,k=1)=>{const w=sn===0,A=c==='port'?{sea:.62,town:w?0:.22,wind:w?
  for(const i in A)A[i]*=k;return A};
 const wild=(s,k=1)=>{const sn=Math.floor(s.m%12/3),p=window.MAP&&MAP.pos?MAP.pos():[0,0],g=MAP.D.gate.port,d=Math.hypot(p[0]-g[0],p[1]-g[1]),A=sn===0?{wind:.62}:sn===3?{wind:.34,field:.18}:sn===2?{field:.62}:{field:.7};if(d<300)A.sea=.6*(1-d/300);for(const i in A)A[i]=Math.round(A[i]*k*20)/20;return A};
 // ---- where are we?
+const fieldNow=()=>window.FIELDS&&!(BATTLE.dark>0)?FIELDS[BATTLE.field||0]:null;
 const where=()=>{const s=S(),t=h1(),page=ui.firstElementChild&&!!ui.querySelector('.pg');
  if(B.classList.contains('title'))return{tune:'title',air:air('home',3,.5),room:.1};
- if(window.BATTLE&&BATTLE.phase!=='idle'){const p=BATTLE.phase,c=s&&s.cur||{},dk=BATTLE.dark>0,A=dk?{deep:.4}:{wind:.22},big=c.boss||c.nem||(c.foes||[]).includes('boss');
-  return p==='set'?{tune:'ready',air:A,room:dk?.34:.1}:p==='fight'?{tune:big?'boss':'fight',heat:BATTLE.peril<.4?1.5:1,air:A,room:dk?.30:.1,wait:.08,in:.15,cut:.5}:{tune:null,air:A,room:dk?.34:.1,cut:.4}}
+ if(window.BATTLE&&BATTLE.phase!=='idle'){const p=BATTLE.phase,c=s&&s.cur||{},dk=BATTLE.dark>0,f=fieldNow(),A=dk?{deep:.4}:f?f.air(f.snow?0:BATTLE.season??2):{wind:.22},rm=dk?.34:f&&f.room||.1,big=c.boss||c.nem||(c.foes||[]).includes('boss');
+  return p==='set'?{tune:'ready',air:A,room:rm}:p==='fight'?{tune:big?'boss':'fight',heat:BATTLE.peril<.4?1.5:1,air:A,room:dk?.30:rm,wait:.08,in:.15,cut:.5}:{tune:null,air:A,room:rm,cut:.4}}
  if(!s)return{tune:'title',air:air('home',3,.5),room:.1};
  if(s.over)return{tune:'end',air:{wind:.14},room:.12};
  if(ui.querySelector('.story'))return{tune:'story',air:{wind:.5},room:.2,in:.4};
@@ -46,13 +47,16 @@ const look=()=>{const s=S();if(!s||s.gold===undefined)return;const[nk,gh]=gear(s
  if(n.food>o.food)play('gear',{v:.6});if(n.log>o.log&&!war&&g===0)play('quill',{at:.25,v:.8});
  if(n.at!==o.at){if(n.at)n.at==='market'||n.at==='gate'?n.at==='gate'&&play('gate',{v:.55}):play('door',{v:n.at==='castle'?1.1:.8,rate:n.at==='castle'?.72:1});else if(o.at&&o.at!=='market'&&o.at!=='gate'&&TOWN.walking)play('door',{v:.45,rate:1.1})}};
 // ---- the fight as a whole: drawn, won, lost
-let ph='idle',ended=0;const war=()=>{const p=window.BATTLE?BATTLE.phase:'idle';if(p===ph)return;const o=ph;ph=p;if(p==='set')play('rattle',{v:.6,at:.2});if(p==='fight')play('blade',{must:1});if(p==='end'){ended=Date.now();BATTLE.won?jing('win',{at:.12}):jing('lose',{at:.15})}};
+let ph='idle',ended=0;const war=()=>{const p=window.BATTLE?BATTLE.phase:'idle';if(p===ph)return;const o=ph;ph=p;if(p==='set')play('rattle',{v:.6,at:.2});if(p==='fight'){play('blade',{must:1});const f=fieldNow();if(f&&f.crows){play('flap',{must:1,at:.12,v:1.1});for(let i=0;i<4;i++)play('caw',{must:1,at:.15+i*.24+R()*.14,v:.9-i*.14,pan:R()*1.5-.75,rate:.92+R()*.2,wet:.3});cw=9+R()*6}}if(p==='set')cw=1.2;if(p==='end'){ended=Date.now();BATTLE.won?jing('win',{at:.12}):jing('lose',{at:.15})}};
 // ---- footsteps: one for every stride, on whatever lies underfoot
 let last=null,gone=0,side=1;const feet=()=>{let p=null,k='',len=1.43,v=.62,n=0;const s=S();
  if(window.RUIN&&RUIN.walking){p=RUIN.pos();k='stone';v=.8;n=RUIN.party().length}else if(window.TOWN&&TOWN.walking){p=TOWN.pos();k=TOWN.season===0?'snow':'stone';n=s?s.men.length:0}else if(window.MAP&&MAP.walking&&s){p=MAP.pos();len=43;const sn=Math.floor(s.m%12/3),t=MAP.at?MAP.at(...p):2;k=sn===0?'snow':t===1?'stone':'grass';v=t===1?.42:.6;n=s.men.length}
  if(!p){last=null;return}if(last&&last.k0===k.length+len){const d=Math.hypot(p[0]-last.x,p[1]-last.y);if(d<len*1.5){gone+=d;if(gone>len){gone%=len;side=-side;play(k,{v,pan:.12*side});if(n>1&&R()<.75)play(k,{v:v*.38,at:.13+R()*.09,pan:R()-.5,rate:.92})}}}last={x:p[0],y:p[1],k0:k.length+len}};
 // ---- things that make a noise by themselves
-let odd=3,ham=1.5,br=0,bel=9,st=0;const alone=dt=>{const s=S();if(!s)return;if(TOWN.walking&&s.loc==='north'&&!s.map&&(bel-=dt)<0){bel=28+R()*30;play('toll',{v:.2,rate:1.5,wet:.6,pan:.2})}   // the white bell, from the square
+let odd=3,ham=1.5,br=0,bel=9,st=0,cw=2;const alone=dt=>{const s=S();if(!s)return;
+ if(BATTLE.phase!=='idle'){const f=fieldNow(),q=BATTLE.phase==='set';if(!f)return;   // crows talk until the blades come out, then only from far off; the mine drips
+  if(f.crows&&(cw-=dt)<0){cw=q?2.2+R()*4:9+R()*9;const n=R()<.4?2:1,pan=R()*1.4-.7,rate=.9+R()*.22;for(let i=0;i<n;i++)play('caw',{v:(q?.62:.26)*(1-i*.2),at:i*.42,pan,rate,wet:q?.2:.6})}
+  if(f.in&&(odd-=dt)<0){odd=1.6+R()*5;play('drip',{v:.5+R()*.5,pan:R()*1.6-.8,wet:.8})}return}if(TOWN.walking&&s.loc==='north'&&!s.map&&(bel-=dt)<0){bel=28+R()*30;play('toll',{v:.2,rate:1.5,wet:.6,pan:.2})}   // the white bell, from the square
  if(s.ruin&&(RUIN.walking||ui.firstElementChild)&&BATTLE.phase==='idle'){if((odd-=dt)<0){odd=3+R()*9;const k=R();play(k<.72?'drip':k<.9?'rattle':'growl',{v:k<.72?.5+R()*.5:.16+R()*.14,pan:R()*1.6-.8,wet:.8,rate:k<.9?1:.7})}
   // whoever is awake down there can be heard before they are seen: from which side, how near, how fast
   if(RUIN.walking){const p=RUIN.pos();let best=null,bd=13;for(const f of RUIN.foes()){const d=Math.hypot(f.x-p[0],f.z-p[1]);if(f.mode==='hunt'&&!f.hrd){f.hrd=1;play(f.boss?'king':f.k==='bandit'?'blade':'growl',{must:1,v:f.boss?1.1:cl(1.1-d/16,.35,1),pan:cl((f.x-p[0])/7,-.8,.8),wet:.6})}else if(f.mode!=='hunt')f.hrd=0;if(f.v>.2&&d<bd){bd=d;best=f}}
@@ -70,7 +74,7 @@ let t0=0;const beat=()=>{if(!X.ctx&&!window.HEARALL)return;const t=performance.n
 if(X){setInterval(beat,130);const step=()=>{if(X.on){try{feet()}catch(e){}}requestAnimationFrame(step)};requestAnimationFrame(step)}
 // ---- for the copy that is for trying things out: every tune and every noise by its name
 const TN={title:'첫 화면',story:'여는 이야기',home:'회색문',port:'소금항',farm:'갈밭',north:'하얀 종',castle:'왕의 언덕, 영주성',inn:'여관',map:'길 위',camp:'야영',ready:'전투 준비',fight:'전투',boss:'우두머리',ruin:'유적',ruin5:'유적 바닥층',grief:'누군가 죽은 뒤',end:'일대기'},JN={win:'승리',lose:'패배',relic:'이름난 장비',child:'아이가 온다',city:'새 도시',up:'레벨 오름',bond:'동료가 는다',dark:'불길한 일'},
- FN={'화면':{tap:'누르기',ok:'결정',back:'돌아가기',page:'책장',coin:'금화',purse:'금화 여러 닢',gear:'장비',drink:'마시기',quill:'글쓰기'},'걷기와 문':{stone:'돌길',grass:'풀길',snow:'눈길',door:'문',gate:'큰 문',hammer:'대장간 망치'},'유적':{ignite:'횃불 켜기',snuff:'횃불 꺼짐',chest:'상자',grind:'돌문',crawl:'좁은 틈',letters:'고대 문자',altar:'제단',cage:'철창',descend:'계단',drip:'물방울',growl:'으르렁',king:'왕이 깨어난다'},'전투':{blade:'칼 뽑기',swing:'휘두르기',cut:'베기',heavy:'무거운 타격',block:'막기',miss:'피하기',bow:'활',arrow:'화살 꽂힘',cast:'주문',frost:'서리',whirl:'회전 베기',guard:'철벽',shade:'그림자 베기',quake:'대지 강타',fall:'쓰러짐',bones:'망자가 무너짐'},'사건':{toll:'부고',sting:'놀람',gust:'바람',camp:'모닥불',cough:'기침',baby:'아기'}},
+ FN={'화면':{tap:'누르기',ok:'결정',back:'돌아가기',page:'책장',coin:'금화',purse:'금화 여러 닢',gear:'장비',drink:'마시기',quill:'글쓰기'},'걷기와 문':{stone:'돌길',grass:'풀길',snow:'눈길',door:'문',gate:'큰 문',hammer:'대장간 망치'},'유적':{ignite:'횃불 켜기',snuff:'횃불 꺼짐',chest:'상자',grind:'돌문',crawl:'좁은 틈',letters:'고대 문자',altar:'제단',cage:'철창',descend:'계단',drip:'물방울',growl:'으르렁',king:'왕이 깨어난다'},'전투':{blade:'칼 뽑기',swing:'휘두르기',cut:'베기',heavy:'무거운 타격',block:'막기',miss:'피하기',bow:'활',arrow:'화살 꽂힘',cast:'주문',frost:'서리',whirl:'회전 베기',guard:'철벽',shade:'그림자 베기',quake:'대지 강타',fall:'쓰러짐',bones:'망자가 무너짐',caw:'까마귀',flap:'날갯짓'},'사건':{toll:'부고',sting:'놀람',gust:'바람',camp:'모닥불',cough:'기침',baby:'아기'}},
  AN={town:'거리',water:'분수',wind:'바람',field:'들판',night:'풀벌레',sea:'바다',fire:'불',deep:'지하',inn:'여관 안'};let listening=0,cur='';
 window.LISTEN=(page,btn,back)=>{listening=1;const g=(h,o,p)=>`<h2>${h}</h2><div class="g2">${Object.entries(o).map(([k,n])=>`<button data-a="${p}:${k}" aria-pressed="false">${n}</button>`).join('')}</div>`,on=(p,k)=>document.querySelectorAll('#lsn [data-a]').forEach(b=>{const q=b.dataset.a.split(':');if(q[0]!=='f')b.setAttribute('aria-pressed',q[0]===p&&q[1]===k)});
  page(`<div id="lsn"><h1>소리 들어 보기</h1><p class="dim">누르면 들린다. 음악은 다시 누르면 멈춘다.</p><p class="dim">마음에 안 드는 것은 이름을 알려 주면 된다.</p>${g('음악',TN,'t')}${g('짧은 음악',JN,'j')}${g('주변 소리',AN,'a')}${Object.entries(FN).map(([h,o])=>g(h,o,'f')).join('')}</div>`,

@@ -32,7 +32,7 @@ setInterval(()=>{const bad=KEEP.trouble||state==='lost'||state==='cloud'&&failin
 window.KEEP={ready,get:k=>mem[k],set(k,v,now){mem[k]=v;at[k]=Math.max(Date.now(),(at[k]||0)+1);lset(LK[k],v);stamp();dirty.add(k);if(now&&wire[k]){wire[k].now=1;wire[k].go&&wire[k].go()}pump(k,now)},on:f=>seen.push(f),flush,play(){playing=true},
  get state(){return state},
  // for the button: send what there is, wait for the answer, and say honestly how it went
- async now(){flush();for(let i=0;i<80&&state!=='local'&&(state==='wait'||state==='late'||KEEP.pending);i++){if(state==='lost')break;flush();await wait(100)}return state==='cloud'&&!KEEP.pending&&!KEEP.trouble},
+ async now(){flush();for(let i=0;i<80&&state!=='local'&&(state==='wait'||state==='late'||KEEP.pending);i++){if(state==='lost')break;flush();await wait(100)}return state==='local'&&!window.claude?local:state==='cloud'&&!KEEP.pending&&!KEEP.trouble},
  get when(){if(!okAt||state==='local')return'';const d=new Date(okAt),h=d.getHours();return`${h<12?'오전':'오후'} ${h%12||12}:${String(d.getMinutes()).padStart(2,'0')}`},get waiting(){return state==='wait'},get pending(){return dirty.size>0||Object.keys(wire).length>0},
  // in words: is it safe?
- get word(){if(state==='cloud')return failing&&Date.now()-failing>15000?['저장이 밀려 있다. 연결을 확인하는 중이다.',1]:['내 Claude 계정에 저장된다.',0];if(state==='wait'||state==='late')return['저장된 곳을 찾는 중이다.',0];return local?['지금은 이 기기에만 저장된다. 앱을 닫으면 사라질 수 있다.',1]:['지금은 저장할 수 없다. 닫으면 사라진다.',1]}}}
+ get word(){if(state==='cloud')return failing&&Date.now()-failing>15000?['저장이 밀려 있다. 연결을 확인하는 중이다.',1]:['내 Claude 계정에 저장된다.',0];if(state==='wait'||state==='late')return['저장된 곳을 찾는 중이다.',0];if(!window.claude&&local)return['이 브라우저에 저장된다. 방문 기록을 지우거나 오래 열지 않으면 사라질 수 있다.',0];return local?['지금은 이 기기에만 저장된다. 앱을 닫으면 사라질 수 있다.',1]:['지금은 저장할 수 없다. 닫으면 사라진다.',1]}}}
