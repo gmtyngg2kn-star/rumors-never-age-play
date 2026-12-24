@@ -17,9 +17,13 @@ const hex=t=>t.split(' ').map(h=>parseInt(h,16)),slot=k=>k===0?[1872,0]:k===8?[1
 const GEAR=[],loaded=Promise.all(SHEETS.map((u,g)=>new Promise(ok=>{const i=new Image();i.onload=()=>{const c=document.createElement('canvas');c.width=1872;c.height=576;const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(i,0,0);GEAR[g]=x.getImageData(0,0,1872,576);ok()};i.src=u})));
 // the captain, townsfolk and the child on somebody's back come by name
 const FOLKS={},folk=Promise.all(Object.entries(window.FOLK).map(([k,u])=>new Promise(ok=>{const i=new Image();i.onload=()=>{const c=document.createElement('canvas');c.width=i.width;c.height=576;const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(i,0,0);FOLKS[k]=x.getImageData(0,0,i.width,576);ok()};i.src=u})));
-const paint=(k,g,at)=>{const L=LOOK[k],src=GEAR[g]||FOLKS[g],m=new Map();for(const n in L){const a=hex(BASE[n]),b=hex(L[n]);a.forEach((v,i)=>m.set(v,b[i]))}
+// one of the fifty has a sheet of their own (cast.js). Until it has come their place stays empty; if it takes too long, somebody in their colours stands in for them
+const late=new Map(),strips=[],own=(L,at)=>{const A=CASTS.sheet(L.cast);if(!A)return false;const Q=CASTS.lut(L.cast),o=new ImageData(1872,576),d=new Uint32Array(o.data.buffer);for(let i=0;i<A.length;i++)d[i]=Q[A[i]];UP(o,...at);return true};
+CASTS.on(()=>{for(const[k,g,at]of[...late.values()])paint(k,g,at);for(let i=strips.length;i--;)if(strips[i]())strips.splice(i,1)});
+const paint=(k,g,at,plain)=>{const L=LOOK[k],to=at||slot(k),id=to+'';if(L.cast&&!plain){if(own(L,to)){late.delete(id);return}if(!late.has(id)||late.get(id)[3]!==L){const q=[k,g,at,L];late.set(id,q);UP(new ImageData(1872,576),...to);setTimeout(()=>{if(late.get(id)===q&&!L.cast.baby)paint(k,g,at,1)},6000)}return}if(!L.cast)late.delete(id);
+ const src=GEAR[g]||FOLKS[g],m=new Map();if(!src)return;for(const n in L){if(!BASE[n])continue;const a=hex(BASE[n]),b=hex(L[n]);a.forEach((v,i)=>m.set(v,b[i]))}
  const o=new ImageData(new Uint8ClampedArray(src.data),src.width,576),d=o.data;for(let i=0;i<d.length;i+=4)if(d[i+3]){const v=m.get(d[i]<<16|d[i+1]<<8|d[i+2]);if(v!==undefined){d[i]=v>>16;d[i+1]=v>>8&255;d[i+2]=v&255}}
- UP(o,...(at||slot(k)))};
+ UP(o,...to)};
 // ---- classes (placeholder numbers): reach in cells, multipliers on hp, attack and walking speed
 const JOB={sword:{n:'검사',g:0,reach:1,hp:1,at:1,sp:1,d:'기본에 충실해요. 가까이서 베어요'},
  guard:{n:'방패병',g:1,reach:1,hp:1.3,at:.72,sp:.85,cut:.7,d:'단단해요. 받는 피해가 30% 적어요'},
@@ -158,7 +162,7 @@ window.STEP=dt=>{dt*=phase==='fight'?speed:1;if(slow>0){slow-=dt;tick(dt*.35)}el
  window.EX=U.flatMap(u=>{const d8=((Math.round(-(u.ang+u.spin)/(Math.PI/4))%8)+8)%8,down=u.st==='down';let col;
   if(down)col=22+(u.t<.13?0:u.t<.30?1:u.t<.46?2:3);else if(u.st==='ult'){const t=u.t;col=t<.15?14:t<.30?15:t<.42?16:t<.50?17:t<.72?18:t<.84?20:21}else if(u.st==='atk'){let i=0,s=u.t;while(i<7&&s>SW[i])s-=SW[i++];col=14+i}else if(u.vel>.35)col=6+Math.floor(u.run*11.2/u.s)%8;else col=Math.floor((T+u.x*.7+u.k*.31)*4.5)%6;
   const L=lunge(u),n=Math.hypot(...u.dir)||1,[ox,oy]=slot(u.k),[x,z]=W(u.rx+u.ox+u.dir[0]/n*L,u.ry+u.oy+u.dir[1]/n*L),b=held===u?{fl:.25}:{};
-  const me={x,z,c:[ox+col*72,oy+d8*72],s:.8*u.s,fl:Math.max(u.fl*.7,u.frz>0&&!down?.28:0),flat:down&&col>23?(col===24?26:32):0,dm:down?Math.min(1,Math.max(0,u.t-.5)*1.4):0,...b};
+  const aside=u.look&&u.look.cast&&col>13&&col<22?-CASTS.shift(u.look.cast)[col-14]*Math.sin(d8*Math.PI/4)/23*.8*u.s:0,me={x:x+aside,z,c:[ox+col*72,oy+d8*72],s:.8*u.s,fl:Math.max(u.fl*.7,u.frz>0&&!down?.28:0),flat:down&&col>23?(col===24?26:32):0,dm:down?Math.min(1,Math.max(0,u.t-.5)*1.4):0,...b};
   // the child on the back moves with them; when they fall it sits beside them
   return u.babe?[me,{...me,z:z+.012,c:[col*72,d8*72],flat:0}]:me});
  window.FX=fx.map(({u,t,kind,x:X,y:Y,R,L})=>{if(kind){const[x,z]=W(X,Y);return{x,z:z-.2,a:0,k:1,t:t/L,k2:kind,s:1,R}}const[x,z]=W(u.rx+u.dir[0]*.45,u.ry+u.dir[1]*.45);return{x,z:z-.35,a:Math.atan2(-u.dir[1],u.dir[0]),k:t<.12?1:1-(t-.12)/.12,t:t/.24,s:u.s}});
@@ -169,7 +173,7 @@ window.STEP=dt=>{dt*=phase==='fight'?speed:1;if(slow>0){slow-=dt;tick(dt*.35)}el
 let tip1=null,fg=null,ft=0;const finger=dt=>{const u=tip1&&phase==='set'&&!held&&U.find(u=>u.n===tip1.n);if(!u){if(fg)fg.hidden=true;return}if(!fg){fg=document.createElement('div');fg.id='fg';document.body.append(fg)}fg.hidden=false;ft=(ft+dt)%2.6;const[x,z]=W(u.x,u.y),[X,Z]=W(...tip1.c),a=PRJ2([x,0,z-.75*u.s]),b=PRJ2([X,0,Z-.75*u.s]),k=Math.max(0,Math.min(1,(ft-.55)/1.15)),q=k*k*(3-2*k);
  fg.style.transform=`translate(${a[0]+(b[0]-a[0])*q|0}px,${a[1]+(b[1]-a[1])*q|0}px)`;fg.style.opacity=ft<.2?ft*5:ft>2.2?Math.max(0,(2.6-ft)*2.5):1;fg.classList.toggle('dn',ft>.4&&ft<1.95)};
 // names and bars stand over the head: what they may cover is the boots of the row behind, never a face
-const headY=u=>{const[x,z]=W(u.rx,u.ry);return PRJ2([x,0,z-(u.babe?2.02:1.62)*u.s])[1]};
+const headY=u=>{const[x,z]=W(u.rx,u.ry);return PRJ2([x,0,z-(u.high||(u.babe?2.02:1.62))*u.s])[1]};
 let tags=[];
 const links=()=>{const L=[];if(phase==='set'&&ties.size){const A=U.filter(u=>!u.foe),at=u=>u===held&&from.go&&aim&&okCell(aim)?aim:u.p;
   for(let i=0;i<A.length;i++)for(let j=i+1;j<A.length;j++){const q=tie(A[i],A[j]),a=at(A[i]),b=at(A[j]);if(q&&Math.max(Math.abs(a[0]-b[0]),Math.abs(a[1]-b[1]))<=1)L.push([q,a,b])}}
@@ -232,12 +236,13 @@ addEventListener('DOMContentLoaded',()=>{const cv=$('c');
 const FOELOOK={dead:[LOOK[5],LOOK[6]],
  bandit:[{skin:BASE.skin,hair:'1c1614 30241e 4a382c 66503e 84694f',cloth:'2e2018 4c3626 6e5038 90704c b0906a',cape:'2a2416 443a24 605436 7e704a 9c8e62',steel:'2c2420 4a3a30 6c5444 8e725a b09478',eye:'4a3a2a 4a3a2a'},{skin:BASE.skin,hair:'3a1410 5c2018 84301e ac4a2a cc6e40',cloth:'241c1c 3a2c2a 54403a 6e564c 8a7262',cape:'3a0c10 5c1418 802024 a4342e c0503e',steel:'2c2420 4a3a30 6c5444 8e725a b09478',eye:'4a3a2a 4a3a2a'}],
  lord:[{skin:BASE.skin,hair:'2a2420 443a32 62564a 82746a a2968a',cloth:'3c3010 5e4c1a 866c26 ac8c38 ceb25e',cape:'14243a 1e3856 2c5078 40699a 5e88b6',steel:BASE.steel,eye:'2a3a5a 2a3a5a'},{skin:BASE.skin,hair:'4a4a58 77788a a6a8b4 cfd0d4 f4f1e8',cloth:'14243a 1e3856 2c5078 40699a 5e88b6',cape:'3c3010 5e4c1a 866c26 ac8c38 ceb25e',steel:'3a3a44 62626e 8e8e9a bcbcc4 f0f0f0',eye:'2a3a5a 2a3a5a'}]};
-const drawn={},ready=Promise.all([loaded,folk]);
+const drawn={},FACES=new Map(),ready=Promise.all([loaded,folk]);
 const dress=(k,look,g,at)=>{if(window.NOPAINT)return;   // tests that never look at the screen
  const s=(at||slot(k))+'',key=JSON.stringify(look)+g;if(drawn[s]===key)return;drawn[s]=key;LOOK[k]=look;paint(k,g,at)};
 const result=flee=>({won,flee,units:U.filter(u=>!u.foe).map(u=>({id:u.id,down:u.hp<=0,by:u.by&&(u.by.n||u.by),byOwn:u.byOwn,saves:u.saves||0,kills:u.kills||0,betray:u.betray,wild:u.wild}))});
 const finish=flee=>{const res=result(flee);leave();const f=done;done=null;f&&f(res)};
 const leave=()=>{phase='idle';tags.forEach(d=>d.hidden=true);U.forEach(u=>u.el.remove());nums.forEach(q=>q.el.remove());U=[];nums=[];fx=[];shots=[];dots=[];rain=[];shafts=[];document.body.classList.remove('war');orders()};
+const high=l=>l&&l.cast?CASTS.tall(l.cast)/23*.8+.03:0;
 const FK={sword:5,boss:6,bow:7,guard:8,mage:7,rogue:5};
 // party: [{id,n,hp,at,job,evil,kid,mentor,look,s}], foes: [job], kind: whose banner, scale: how tough
 window.BATTLE={TIE,FL:FOELOOK,load(party,foes,kind,scale,name,cb,chief,pairs,tut){TOWN.leave();done=cb;BATTLE.tut=!!tut;BATTLE.ordered=false;tip1=null;HD=tut?66:0;KIND=kind;ties=new Map((pairs||[]).map(([a,b,k])=>[tk(a,b),k]));title=name;FH=FA=scale;team='rush';side=tut?1:1+(Math.random()*4|0);$('place').textContent=name;
@@ -245,20 +250,21 @@ window.BATTLE={TIE,FL:FOELOOK,load(party,foes,kind,scale,name,cb,chief,pairs,tut
   const mel=party.filter(p=>!p.kid&&JOB[p.job].reach<2),far=party.filter(p=>!p.kid&&JOB[p.job].reach>1),pos={};
   mel.forEach((p,i)=>pos[p.id]=[[3,1],[5,1],[1,1],[6,2],[2,2]][i]);far.forEach((p,i)=>pos[p.id]=[[4,2,6,0,7][i],3]);if(tut){const g=party.find(p=>p.job==='guard'),m=party.find(p=>p.job==='mage');if(g)pos[g.id]=[3,3];if(m)pos[m.id]=[5,0]}   // he waits to be put where he belongs
   party.filter(p=>p.kid).forEach((p,i)=>{const m=pos[p.mentor]||[3+i,1];const on=(a,b)=>Object.values(pos).some(q=>q[0]===a&&q[1]===b);let c=null,m0=99;for(const[a,b]of[[-1,1],[1,1],[0,1],[-1,0],[1,0],[-1,-1],[1,-1],[0,-1]]){const x=m[0]+a,y=m[1]+b;if(x<0||x>7||y<0||y>3||on(x,y))continue;const n=[[1,0],[-1,0],[0,1],[0,-1]].filter(([u,v])=>on(x+u,y+v)).length;if(n<m0){m0=n;c=[x,y]}}if(!c)for(let y=3;y>=0&&!c;y--)for(let x=0;x<8&&!c;x++)if(!on(x,y))c=[x,y];pos[p.id]=c});
-  ALLY=party.map((p,i)=>({...p,k:i}));PA=party.map(p=>pos[p.id]);
+  ALLY=party.map((p,i)=>({...p,k:i,high:high(p.look)}));PA=party.map(p=>pos[p.id]);
   const fl=FOELOOK[kind]||FOELOOK.dead;{const c=party.find(p=>p.babe);if(c)dress('babe',c.babe.look,c.babe.g,[0,0])}party.forEach((p,i)=>dress(i,p.look,(p.kid?6:JOB[p.job].g)+(p.sex==='f'?7:0)));dress(5,fl[0],0);dress(6,chief?chief.look:fl[1],chief&&chief.sex==='f'?12:5);dress(7,fl[0],2);dress(8,fl[0],1);
   let f=0,b=0;const fc=[[3,0],[5,1],[1,1],[7,1],[2,2],[6,0],[0,2],[4,1]],BASEF={sword:[92,13],guard:[88,14],bow:[92,13],boss:[200,19]};
-  FOE=foes.map(j=>({n:j==='boss'?(chief?chief.n:'대장'):JOB[j].n,k:FK[j],hp:BASEF[j][0],at:BASEF[j][1],job:j,...(j==='boss'?{s:1.18}:{})}));PF=foes.map(j=>j==='boss'?[4,2]:j==='bow'?[[6,1,3,5][b++],3]:fc[f++]);
+  FOE=foes.map(j=>({n:j==='boss'?(chief?chief.n:'대장'):JOB[j].n,k:FK[j],hp:BASEF[j][0],at:BASEF[j][1],job:j,...(j==='boss'?{s:1.18,...(chief&&chief.look.cast?{look:chief.look,high:high(chief.look)}:{})}:{})}));PF=foes.map(j=>j==='boss'?[4,2]:j==='bow'?[[6,1,3,5][b++],3]:fc[f++]);
   WORLD.use('battle');document.body.classList.remove('title');document.body.classList.add('war');$('spd').hidden=true;speed=BATTLE.speed||1;$('spd').textContent=speed+'배속';setup()},
  // somebody walking, as a plain picture: six ways of standing and eight of stepping, in eight directions
- strip(look,g){const c=document.createElement('canvas');c.width=1008;c.height=576;const x=c.getContext('2d'),src=GEAR[g]||FOLKS[g],m=new Map();for(const n in look){const a=hex(BASE[n]),b=hex(look[n]);a.forEach((v,i)=>m.set(v,b[i]))}const o=new ImageData(1008,576),d=new Uint32Array(o.data.buffer),q=new Uint32Array(src.data.buffer,src.data.byteOffset,src.width*576),W=Math.min(1008,src.width),M=new Map();for(const[k,v]of m)M.set((k&255)<<16|k&0xff00|k>>16,((v&255)<<16|v&0xff00|v>>16)>>>0);for(let y=0;y<576;y++)for(let X=0;X<W;X++){const v=q[y*src.width+X];if(v>>>24){const r=M.get(v&0xffffff);d[y*1008+X]=((r??(v&0xffffff))|0xff000000)>>>0}}x.putImageData(o,0,0);return c},
- face(look,g,babe){const c=document.createElement('canvas');c.width=c.height=40;const x=c.getContext('2d'),m=new Map();for(const n in look){const a=hex(BASE[n]),b=hex(look[n]);a.forEach((v,i)=>m.set(v,b[i]))}
-  const o=new ImageData(40,40),src=GEAR[g]||FOLKS[g];for(let y=0;y<40;y++)for(let X=0;X<40;X++){const i=((y+8)*src.width+X+16)*4,q=(y*40+X)*4;if(!src.data[i+3])continue;let v=src.data[i]<<16|src.data[i+1]<<8|src.data[i+2];v=m.get(v)??v;o.data[q]=v>>16;o.data[q+1]=v>>8&255;o.data[q+2]=v&255;o.data[q+3]=255}
-  if(babe){const B=FOLKS[babe.g],n=new Map();for(const k in babe.look){const a=hex(BASE[k]),b=hex(babe.look[k]);a.forEach((v,i)=>n.set(v,b[i]))}for(let y=0;y<40;y++)for(let X=0;X<40;X++){const i=((y+8)*B.width+X+16)*4,q=(y*40+X)*4;if(!B.data[i+3])continue;let v=B.data[i]<<16|B.data[i+1]<<8|B.data[i+2];v=n.get(v)??v;o.data[q]=v>>16;o.data[q+1]=v>>8&255;o.data[q+2]=v&255;o.data[q+3]=255}}
-  x.putImageData(o,0,0);return c.toDataURL()},
+ strip(look,g){const c=document.createElement('canvas');c.width=1008;c.height=576;const x=c.getContext('2d');if(look.cast){const f=()=>{const A=CASTS.sheet(look.cast);if(!A)return false;const Q=CASTS.lut(look.cast),o=new ImageData(1008,576),d=new Uint32Array(o.data.buffer);for(let y=0;y<576;y++)for(let X=0;X<1008;X++)d[y*1008+X]=Q[A[y*1872+X]];x.putImageData(o,0,0);return true};if(!f())strips.push(f);return c}const src=GEAR[g]||FOLKS[g],m=new Map();for(const n in look){if(!BASE[n])continue;const a=hex(BASE[n]),b=hex(look[n]);a.forEach((v,i)=>m.set(v,b[i]))}const o=new ImageData(1008,576),d=new Uint32Array(o.data.buffer),q=new Uint32Array(src.data.buffer,src.data.byteOffset,src.width*576),W=Math.min(1008,src.width),M=new Map();for(const[k,v]of m)M.set((k&255)<<16|k&0xff00|k>>16,((v&255)<<16|v&0xff00|v>>16)>>>0);for(let y=0;y<576;y++)for(let X=0;X<W;X++){const v=q[y*src.width+X];if(v>>>24){const r=M.get(v&0xffffff);d[y*1008+X]=((r??(v&0xffffff))|0xff000000)>>>0}}x.putImageData(o,0,0);return c},
+ face(look,g,babe){const key=JSON.stringify([look,g,babe?[babe.look,babe.g]:0]);let u=FACES.get(key);if(u)return u;const c=document.createElement('canvas');c.width=c.height=40;
+  const old=(o,l,B)=>{const n=new Map();for(const k in l){if(!BASE[k])continue;const a=hex(BASE[k]),b=hex(l[k]);a.forEach((v,i)=>n.set(v,b[i]))}for(let y=0;y<40;y++)for(let X=0;X<40;X++){const i=((y+8)*B.width+X+16)*4,q=(y*40+X)*4;if(!B.data[i+3])continue;let v=B.data[i]<<16|B.data[i+1]<<8|B.data[i+2];v=n.get(v)??v;o.data[q]=v>>16;o.data[q+1]=v>>8&255;o.data[q+2]=v&255;o.data[q+3]=255}},
+  o=look.cast?CASTS.face(look.cast):new ImageData(40,40);if(!look.cast)old(o,look,GEAR[g]||FOLKS[g]);
+  if(babe&&babe.look.cast){const b=CASTS.face(babe.look.cast,CASTS.cut(look.cast)-CASTS.cut(babe.look.cast)),d=new Uint32Array(o.data.buffer),q=new Uint32Array(b.data.buffer);q.forEach((v,i)=>{if(v)d[i]=v})}else if(babe)old(o,babe.look,FOLKS[babe.g]);
+  if(look.dark){const d=new Uint32Array(o.data.buffer);d.forEach((v,i)=>{if(v)d[i]=0xff181210})}c.getContext('2d').putImageData(o,0,0);u=c.toDataURL();if(FACES.size>400)FACES.clear();FACES.set(key,u);return u},
  JOB,ready,dress,
  // from the menu: draw back, or leave the field as it is for the main screen
- get phase(){return phase},get won(){return won},get peril(){let a=0,b=0;for(const u of U)if(!u.foe){a+=Math.max(0,u.hp);b+=u.max||u.hp0||u.mhp||u.hp||1}return b?a/b:1},room(y){if(y+8-90>HD){HD=y+8-90;fit()}},hint(o){if(!tip1||!o||tip1.n!==o.n||tip1.c.join()!==o.c.join()){tip1=o;ft=0}},retreat(){if(phase==='set'||phase==='fight'){drop();won=false;finish(true)}},quit(){drop();done=null;leave()},
+ get phase(){return phase},get missing(){return late.size},units:()=>U,get won(){return won},get peril(){let a=0,b=0;for(const u of U)if(!u.foe){a+=Math.max(0,u.hp);b+=u.max||u.hp0||u.mhp||u.hp||1}return b?a/b:1},room(y){if(y+8-90>HD){HD=y+8-90;fit()}},hint(o){if(!tip1||!o||tip1.n!==o.n||tip1.c.join()!==o.c.join()){tip1=o;ft=0}},retreat(){if(phase==='set'||phase==='fight'){drop();won=false;finish(true)}},quit(){drop();done=null;leave()},
  // for tests: who stands where, and where on the screen a body or a cell is
  at:()=>Object.fromEntries(U.filter(u=>!u.foe).map(u=>[u.n,[...u.p]])),spot(n){const u=U.find(u=>u.n===n),[x,z]=W(u.x,u.y);return PRJ2([x,0,z-.8*u.s])},cell(c,lift){const[x,z]=W(...c);return PRJ2([x,0,z-(lift?.8:0)])},
  // for tests: the box around every face

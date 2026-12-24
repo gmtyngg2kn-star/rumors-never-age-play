@@ -39,7 +39,7 @@ const burn=m=>{const a=A();a.light-=m*BURN;since+=m;burnt+=m;nt-=m;if(nt<=0){nt=
  // when the light is low the dark takes heart
  if(a.light<30&&since>20&&stalks<2){since=0;if(RUIN.stalk(ri(1,2)+(a.f>2),900+(a.stk||0))){a.stk=(a.stk||0)+1;stalks++;RUIN.say('불빛이 떨린다. 어둠 속에서 무언가 따라온다.',1)}}};
 const swap=auto=>{const a=A();if(!a.sp)return;a.sp--;a.light=100;warned=0;need0=cost();tick();RUIN.say(auto?`횃불이 다 탔다. 새것에 불을 옮겼다. 여분 ${a.sp}개.`:`새 횃불에 불을 붙였다. 여분 ${a.sp}개.`);save()};
-const dead=()=>BATTLE.FL.dead,men=()=>crew().map(p=>({look:look(p),g:(kidp(p)?6:BATTLE.JOB[p.job].g)+(p.sex==='f'?7:0),s:kidp(p)?.60+Math.max(0,age(p)-6)*.03:age(p)<17?.88:1}));
+const dead=()=>BATTLE.FL.dead,men=()=>crew().map(p=>({look:look(p),g:G.gi(p),s:G.size(p)}));
 const walk=how=>{const s=S(),a=A(),F=floor(),b=babeOf(),P=crew(),stay=how===undefined&&RUIN.floor===F&&a.live===RUIN.key;if(!a.live||!stay){a.live=RUIN.key=ri(1,1e9)}
  const K=F.feats.find(q=>q.k==='K'),pr=K&&!a.open[K.id]?captive(K):null,FD=dead(),FB=BATTLE.FL.bandit;const c=cap();
  RUIN.dress(c,men(),b?{look:b.look,g:b.g,on:b.on?P.indexOf(b.on):-1}:null,[['w7',FD[0],0,[0,2576]],F.f===LAST?['w8',FD[1],5,[1872,2576]]:['w8',F.foes.some(f=>f.k==='bandit')?FB[0]:FD[0],F.foes.some(f=>f.k==='bandit')?0:1,[1872,2576]],...(pr?[['n1',{hair:look(pr).hair,cloth:look(pr).cloth,cape:'2a2622 3c3630 4e463c 60564a 726858'},pr.sex==='f'?'scarf':'farmer',[3744,576]]]:[])]);
