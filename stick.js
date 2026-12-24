@@ -1,0 +1,9 @@
+// The stick under the thumb, for the town and for the open road. z: the part of the screen it may use, j: the ring. It comes to the thumb, goes with it, and returns.
+window.STICK=(Z,J,{start=()=>{},tap=()=>{}})=>{const K=J.firstElementChild,R0=62,cl=(v,a,b)=>Math.max(a,Math.min(b,v)),joy={x:0,y:0,id:null};let bx=0,by=0,hx=0,hy=0,p0=null;
+ const base=(x,y)=>{const b=Z.getBoundingClientRect();bx=cl(x,b.left+R0+6,b.right-R0+20);by=cl(y,b.top+R0,Math.min(b.bottom,innerHeight)-R0-22);J.style.transform=`translate(${bx-hx}px,${by-hy}px)`};   // the ring may stand anywhere in the zone, but always whole
+ const mv=e=>{let x=e.clientX-bx,y=e.clientY-by,l=Math.hypot(x,y);if(l>58){base(bx+x/l*(l-58),by+y/l*(l-58));x=e.clientX-bx;y=e.clientY-by;l=Math.hypot(x,y)}const k=Math.max(46,l);joy.x=x/k;joy.y=y/k;K.style.transform=`translate(${joy.x*40}px,${joy.y*40}px)`};
+ joy.reset=()=>{joy.id=null;joy.x=joy.y=0;K.style.transform='';J.style.transform='';J.classList.remove('held')};
+ Z.onpointerdown=e=>{e.preventDefault();if(joy.id!==null)return;J.style.transform='';const r=J.getBoundingClientRect();hx=r.left+r.width/2;hy=r.top+r.height/2;joy.id=e.pointerId;Z.setPointerCapture(e.pointerId);const on=Math.hypot(e.clientX-hx,e.clientY-hy)<R0;p0=[e.clientX,e.clientY,performance.now(),on];J.classList.add('held');if(on){bx=hx;by=hy;start();mv(e)}else base(e.clientX,e.clientY)};
+ Z.onpointermove=e=>{if(e.pointerId!==joy.id)return;if(!p0[3]){if(Math.hypot(e.clientX-p0[0],e.clientY-p0[1])<9)return;p0[3]=true;start()}mv(e)};
+ // a short touch away from the ring was meant for the ground under it
+ const up=e=>{if(joy.id===null||e.pointerId!==joy.id)return;joy.reset();if(e.type==='pointerup'&&!p0[3]&&performance.now()-p0[2]<350)tap(e.clientX,e.clientY)};Z.onpointerup=Z.onpointercancel=Z.onlostpointercapture=up;return joy};
