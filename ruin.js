@@ -86,7 +86,7 @@ const prowl=(f,dt)=>{f.v=0;const d=Math.hypot(H.x-f.x,H.z-f.z);if(d<.92&&!f.stay
  if(f.mode==='back'){if(march(f,1.5,dt)){f.mode='rest';f.t=2}return false}
  if(f.mode==='rest'&&f.to){f.t-=dt;if(f.t<0){if(!f.way||!f.way.length){f.far=!f.far;f.way=route([f.x,f.z],f.far?f.to:[f.hx,f.hz])}if(march(f,1.05,dt))f.t=1.5+(f.id%4)}}return false};
 // ---- every frame
-const EYES=[],BX=[],EYE=[[-3,3],[-7,-3],[-7],0,0,0,[7],[2,7]];   // where the eyes are in the picture, for each way of facing
+const EYES=[],BX=[];
 const step=dt=>{dt=Math.min(dt,.05);T+=dt;let v=on?want():null;const sp=3.5,ox=H.x,oz=H.z;
  if(v)H.path=H.then=null;else if(on&&H.path){const t=H.path[0];if(!t){H.path=null;const q=H.then;H.then=null;if(q){use(q);}}else{const dx=t[0]-H.x,dz=t[1]-H.z,d=Math.hypot(dx,dz);if(d<sp*dt*1.2){H.x=t[0];H.z=t[1];H.path.shift()}else v=[dx/d,dz/d]}}
  if(v&&on){const x=H.x+v[0]*sp*dt,z=H.z+v[1]*sp*dt;if(open(x,z)){H.x=x;H.z=z}else if(open(x,H.z)&&Math.abs(v[0])>.05)H.x=x;else if(open(H.x,z)&&Math.abs(v[1])>.05)H.z=z;else if(H.path)H.path=null;face(H,H.x+v[0],H.z+v[1],dt)}
@@ -100,12 +100,13 @@ const paint=dt=>{const as=innerWidth/innerHeight,k=1-Math.exp(-dt*5),L=[];mapT-=
  {const x=look?look[0]:H.x,z=look?look[1]:H.z,o=!on&&!held?as<1?4.9:innerHeight>500?3.5:1.6:as<1?-1.5:-.7;cx+=(x-cx)*k;cz+=(z+o-cz)*k}if(window.NOPAINT)return;
  put(L,H,0);party.forEach((p,i)=>p.hide||put(L,p,i+1));EYES.length=0;BX.length=0;
  feats.forEach(q=>{if(q.k==='K'&&!X.open[q.id]&&q.o&&Math.hypot(px(q.i)-H.x,pz(q.j)-H.z)<14)put(L,q.pp=q.pp||{x:px(q.i),z:pz(q.j)+.05,a:.2,v:0,run:0,o:q.o,s:.96},7)});
- if(F.chair&&X.king)put(L,KG=KG&&KG.f===F?KG:{f:F,x:px(F.chair[0]),z:pz(F.chair[1])+.16,a:0,v:0,run:0,o:W8,s:1.12},3);
- foes.forEach(f=>{const d=Math.hypot(f.x-H.x,f.z-H.z);if(d>13||!sees(H.x,H.z,f.x,f.z)&&d>1.2)return;const shown=d<rad*1.05||f.k==='bandit';const c=Math.cos(f.a),s=Math.sin(f.a);for(let i=0;i<Math.min(f.n,5);i++){let[a,b]=OFF[i];let x=f.x+a*c+b*s,z=f.z-a*s+b*c;if(oc(qx(x),qz(z))&2){x=f.x+(x-f.x)*.3;z=f.z+(z-f.z)*.3-.05*i}const o=f.boss?(i?W7:W8):f.k==='bandit'?W8:W7;if(shown)put(L,{x,z,a:f.a,d:f.d,v:f.v,run:f.run+i*.7,go:f.go,o,s:f.boss&&!i?1.18:1},i+f.id);
-   if(f.k==='dead'&&f.mode!=='sleep'&&d>rad*.5&&Math.sin(T*1.3+i*2+f.id)>-.93){const s=(f.boss&&!i?1.18:1)*.86/23;(EYE[d8(f)]||[]).forEach(e=>EYES.push([x+e*s,29.5*1.624*s,z+.06,f.mode==='hunt'?1:.7]))}}
+ if(F.chair&&X.king&&DR.king)put(L,KG=KG&&KG.f===F?KG:{f:F,x:px(F.chair[0]),z:pz(F.chair[1])+.16,a:0,v:0,run:0,o:DR.king&&DR.king[1],s:1.12},3);
+ foes.forEach(f=>{const d=Math.hypot(f.x-H.x,f.z-H.z);if(d>13||!sees(H.x,H.z,f.x,f.z)&&d>1.2)return;const shown=d<rad*1.05||f.k==='bandit';const c=Math.cos(f.a),s=Math.sin(f.a);for(let i=0;i<Math.min(f.n,5);i++){let[a,b]=OFF[i];let x=f.x+a*c+b*s,z=f.z-a*s+b*c;if(oc(qx(x),qz(z))&2){x=f.x+(x-f.x)*.3;z=f.z+(z-f.z)*.3-.05*i}const G=DR[f.k]||DR.dead,me=f.boss&&!i?DR.king:G[(f.boss?i-1:i)%G.length],o=me&&me[1];if(!o)continue;if(shown)put(L,{x,z,a:f.a,d:f.d,v:f.v,run:f.run+i*.7,go:f.go,o,s:f.boss&&!i?1.18:1},i+f.id);
+   if(f.k==='dead'&&f.mode!=='sleep'&&d>rad*.5&&Math.sin(T*1.3+i*2+f.id)>-.93){const s=(f.boss&&!i?1.18:1)*.86/23,E=CASTS.eyes(me[0]);if(E)E[d8(f)].forEach(([a,h])=>EYES.push([x+a*s,h*1.624*s,z+.06,f.mode==='hunt'?1:.7,f.boss&&!i?[3.4,1.5,.2]:0]))}}
   d8(f);f.go=f.go?f.v>.22:f.v>.55;if(f.k==='bandit')flame(f.x+.42,f.z+.2,.8,f.id)});
  window.EX=L;if(pow>.2)flame(...torch(),.62+.5*pow,0);if(on)show()};
-let KG=null;const W7=[0,2576],W8=[1872,2576],flame=(x,z,f,s)=>BX.push([x,z,f,Math.sin(T*11+s)*.03]);
+let KG=null;// who the foes are: {dead:[[cast,place],...],bandit:[...],king:[cast,place]}, in the order in which they step up to fight
+let DR={dead:[],bandit:[]};const flame=(x,z,f,s)=>BX.push([x,z,f,Math.sin(T*11+s)*.03]);
 // ---- words over things, the bar, the small map
 const TG={};const show=()=>{const taken=[];const n=closest();if((n&&n.k+n.i+','+n.j)!==(near&&near.k+near.i+','+near.j)){near=n;const a=$('ua'),t=n?cb.label(n):'';a.hidden=!t;if(t)a.textContent=(matchMedia('(hover:hover) and (pointer:fine)').matches?'E · ':'')+t}
  const top=($('ur')||el).getBoundingClientRect().bottom||100,wd=innerWidth;feats.forEach(q=>{let t=TG[q.id];const x=px(q.i),z=pz(q.j),v=!X.open[q.id]&&'GOLKA'.includes(q.k)&&seen[q.j*W+q.i]&&Math.hypot(x-H.x,z-H.z)<5.2&&sees(H.x,H.z,...side(q));if(!v){if(t)t.hidden=true;return}
@@ -118,7 +119,7 @@ const wire=()=>{joy=STICK($('uz'),$('uj'),{start(){H.path=H.then=null},tap});$('
 let nt=0;
 window.RUIN={C,SP,step,geo,lights,mask,torch,get rev(){return rev},get r(){return rad},get pow(){return pow},EYES,BX,cam:()=>[cx,cz],get zoom(){return innerWidth>innerHeight?1.08:.94},get walking(){return on},get floor(){return F},get map(){return G},seen:()=>seen,pos:()=>[H.x,H.z],foes:()=>foes,party:()=>party,near:()=>near,open,route,cells,sees,walkTo,goTo,things,side,use,at,px,pz,ci,cj,mark,load,
  // who comes along and who waits below: the same places on the sheet as in town
- dress(c,men,babe,foeLook){const B=BATTLE,slot=k=>k===0?[1872,0]:[(k-1)%2*1872,848+((k-1)>>1)*576];H.o=[3744,0];H.babe=!!(babe&&babe.on===-1);B.dress('n0',c.look,c.sex==='f'?'capf':'capm',H.o);party=men.slice(0,7).map((m,i)=>{const o=slot(i),q=party[i]||{x:H.x,z:H.z+.8*(i+1),a:Math.PI,run:0};B.dress(i,m.look,m.g,o);return{...q,o,s:m.s,v:0,nx:q.nx||0,nz:q.nz||-1,lat:q.lat||0,babe:!!(babe&&babe.on===i)}});if(babe)B.dress('babe',babe.look,babe.g,[0,0]);foeLook.forEach(([k,l,g,o])=>B.dress(k,l,g,o))},
+ dress(c,men,babe,foeLook){const B=BATTLE,slot=k=>k===0?[1872,0]:[(k-1)%2*1872,848+((k-1)>>1)*576];H.o=[3744,0];H.babe=!!(babe&&babe.on===-1);B.dress('n0',c.look,0,H.o);party=men.slice(0,7).map((m,i)=>{const o=slot(i),q=party[i]||{x:H.x,z:H.z+.8*(i+1),a:Math.PI,run:0};B.dress(i,m.look,m.g,o);return{...q,o,s:m.s,v:0,nx:q.nx||0,nz:q.nz||-1,lat:q.lat||0,babe:!!(babe&&babe.on===i)}});if(babe)B.dress('babe',babe.look,babe.g,[0,0]);DR=foeLook.who;foeLook.all.forEach(([k,l,o])=>B.dress(k,l,0,o))},
  // o: floor, state {open,gone,bones,seen}, pos or null (the foot of the stairs), hud, bar, and what to do when
  enter(o){cb=o;const fresh=F!==o.floor||!o.stay;load(o.floor,o.state);seen=o.seen;feats.forEach(q=>{if(q.k==='K')q.o=o.cage});for(const k in TG)delete TG[k];near=null;look=null;
   if(!o.stay){const[x,z]=o.pos||[px(F.start[0]),pz(F.start[1])+.1],moveIn=Math.hypot(x-H.x,z-H.z)>.4||o.place;H.x=x;H.z=z;H.v=0;H.path=null;if(moveIn){H.a=Math.PI;H.d=undefined;trail=[];walked=0;for(let i=0;i<60;i++){const q=[x,z+i*.1];trail.push([open(...q)?q[0]:trail.length?trail.at(-1)[0]:x,open(...q)?q[1]:trail.length?trail.at(-1)[1]:z,-i*.1])}const T1=[[x,z]];party.forEach((p,i)=>{p.nx=0;p.nz=-1;p.lat=i%2?.3:-.3;let[a,b]=ago((i+1)*GAP);if(T1.some(t=>Math.hypot(t[0]-a,t[1]-b)<.5)){let m=1e9;for(let q=0;q<48;q++){const g=q%16*.3927,r=[.66,1.12,1.6][q/16|0],u=x+Math.sin(g)*r,v=z+Math.cos(g)*r*.9,w=r*3-Math.cos(g)*.6;if(w<m&&open(u,v)&&sees(x,z,u,v)&&!T1.some(t=>Math.hypot(t[0]-u,(t[1]-v)*1.1)<.56)){m=w;a=u;b=v}}}T1.push([a,b]);p.x=a;p.z=b;p.at=[a,b];   // they stand where they stand until it is their turn to walk

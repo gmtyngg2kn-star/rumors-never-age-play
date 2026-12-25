@@ -39,10 +39,15 @@ const burn=m=>{const a=A();a.light-=m*BURN;since+=m;burnt+=m;nt-=m;if(nt<=0){nt=
  // when the light is low the dark takes heart
  if(a.light<30&&since>20&&stalks<2){since=0;if(RUIN.stalk(ri(1,2)+(a.f>2),900+(a.stk||0))){a.stk=(a.stk||0)+1;stalks++;RUIN.say('불빛이 떨린다. 어둠 속에서 무언가 따라온다.',1)}}};
 const swap=auto=>{const a=A();if(!a.sp)return;a.sp--;a.light=100;warned=0;need0=cost();tick();RUIN.say(auto?`횃불이 다 탔다. 새것에 불을 옮겼다. 여분 ${a.sp}개.`:`새 횃불에 불을 붙였다. 여분 ${a.sp}개.`);save()};
-const dead=()=>BATTLE.FL.dead,men=()=>crew().map(p=>({look:look(p),g:G.gi(p),s:G.size(p)}));
+const men=()=>crew().map(p=>({look:look(p),g:G.gi(p),s:G.size(p)}));
 const walk=how=>{const s=S(),a=A(),F=floor(),b=babeOf(),P=crew(),stay=how===undefined&&RUIN.floor===F&&a.live===RUIN.key;if(!a.live||!stay){a.live=RUIN.key=ri(1,1e9)}
- const K=F.feats.find(q=>q.k==='K'),pr=K&&!a.open[K.id]?captive(K):null,FD=dead(),FB=BATTLE.FL.bandit;const c=cap();
- RUIN.dress(c,men(),b?{look:b.look,g:b.g,on:b.on?P.indexOf(b.on):-1}:null,[['w7',FD[0],0,[0,2576]],F.f===LAST?['w8',FD[1],5,[1872,2576]]:['w8',F.foes.some(f=>f.k==='bandit')?FB[0]:FD[0],F.foes.some(f=>f.k==='bandit')?0:1,[1872,2576]],...(pr?[['n1',{hair:look(pr).hair,cloth:look(pr).cloth,cape:'2a2622 3c3630 4e463c 60564a 726858'},pr.sex==='f'?'scarf':'farmer',[3744,576]]]:[])]);
+ const K=F.feats.find(q=>q.k==='K'),pr=K&&!a.open[K.id]?captive(K):null;const c=cap();
+ // the picture of each foe is that of the one who will step up in the fight, in the same order
+ const JB=['sword','bow','guard','sword','bow'],PL=[[0,2576],[1872,2576],...[1,2,3,4,5,6,7,8].map(i=>i+1).map(i=>[3744+(i/5|0)*1008,i%5*576])],all=[],who={dead:[],bandit:[]},add=(l,q)=>{const n=all.length,o=PL[n];if(!o)return;all.push([n<2?'w'+(7+n):'n'+n,{cast:l},o]);return[l,o]},turn=k=>{const c={};return j=>CASTS.foe(k,j,c[j]=(c[j]??0)+1)};
+ if(F.f===LAST)who.king=add(CASTS.foe('king','boss'));for(const k of['dead','bandit']){const n=k==='dead'?5:Math.min(5,Math.max(0,...F.foes.filter(f=>f.k===k).map(f=>f.n))),t=turn(k);for(let i=0;i<n;i++){const q=add(t(JB[i]));if(q)who[k].push(q)}}
+ // whoever sits in the cage is only a shape in rags: who it is comes out when they speak
+ if(pr)all.push(['n1',{cast:{i:CASTS.OT.folk+(pr.sex==='f'?3:0),v:'a',hair:look(pr).hair,cloth:'2a2622 3c3630 4e463c 60564a 726858'}},[3744,576]]);
+ RUIN.dress(c,men(),b?{look:b.look,g:b.g,on:b.on?P.indexOf(b.on):-1}:null,{all,who});
  if(a.dark)return grope();
  const N=s.news.splice(0).slice(-3);if(a.hint){a.hint=0;N.unshift('<b>횃불</b>은 걸은 만큼 준다. 막대의 <b class="bl">파란 눈금</b>은 입구까지 돌아가는 데 드는 빛이다.',matchMedia('(hover:hover) and (pointer:fine)').matches?'방향키나 WASD로 걷는다. E 살피기, T 횃불, B 돌아가기.':'불빛 안에 들어온 것만 보인다. 누르면 그리로 걸어간다.')}
  if(!stay){since=0;stalks=0;warned=0;nt=0}need0=a.need||0;document.getElementById('ui').innerHTML='';TOWN.leave();MAP.leave();

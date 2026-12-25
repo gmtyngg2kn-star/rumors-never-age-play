@@ -3,26 +3,17 @@
 const $=i=>document.getElementById(i);
 // ---- recoloured characters: slot -> palette swaps on the knight sheet
 const BASE={skin:'8a4a48 b9705a e39d76 f6c79a ffe3bd',hair:'3a1c24 66302a 95502f c27a3c e6a955',cloth:'141d4a 1f3277 2c51a8 4379cf 6ea6e6',cape:'4a0f2a 7a1730 ab2434 d43f3c ee6a4c',steel:'2b3150 4a5a82 7d92b4 b4c6d6 eef6f2',eye:'2f5fa8 3f78c0',blade:'5a6a94 8ea4c4 c0d4e2 e8f4f4 ffffff'};
-const LOOK=[
- {hair:'2a1a1c 4a2c26 6e4630 94663f b88a56',cloth:'1c2440 2c3c62 40588a 5b78a8 86a0c4',cape:'3a1420 5c2028 7e2e2e 9e4238 bc6248'},
- {hair:'4a4a58 77788a a6a8b4 cfd0d4 f4f1e8',cloth:'2a2c30 44484c 62686a 858c88 a9b0a4',cape:'14282a 21403a 34594a 4f7558 72936a'},
- {hair:'2a1030 5a1a2c 86302e b04e36 d47c4c',cloth:'2a1c3c 44305e 604680 806498 a68cb4',cape:'1c1c34 2c2d4e 42466c 5c6488 7b86a4',steel:'4a3a50 7a6478 a8909a d0bab8 f0e2d4'},
- {hair:'0c0c16 181824 2a2a3a 40404e 5c5c68',cloth:'1a0c14 32121e 541a28 7a2632 a03a3c',cape:'0e0e18 1a1a28 2a2a3c 3c3c50 505066',steel:'1c1c28 34343f 50505c 74747e a0a0a6'},
- {hair:'4a2018 78381e a45a2a cc8440 e8b468',cloth:'3e2c20 5e4430 82623f a98556 cba87a',cape:'4a3418 6e5024 947034 b89450 d8b878',steel:'5e4430 82623f a98556 cba87a e5c795',blade:'4a3020 6e4a2c 94683e b88a54 d0a872'},  // a wooden practice sword
- {skin:'26302e 3e4e48 5a6e62 7c9080 a4b4a0',hair:'16181c 24282c 363c3e 4c5452 687068',cloth:'241c1c 3a2c2a 54403a 6e564c 8a7262',cape:'1c1420 2c2030 402e40 564052 6e566a',steel:'2c2420 4a3a30 6c5444 8e725a b09478',eye:'e0402c ff7a50'},
- {skin:'302028 523238 7a4c4a a06e62 c49a86',hair:'c8c0b0 d8d0c0 e4dccc f0e8d8 fff8ea',cloth:'1c1010 341818 542222 782e2a 9c4236',cape:'0c0a10 18141c 28202c 3a303e 504454',steel:'1e1a20 383038 584c50 80706c ac9a8c',eye:'e0402c ff7a50'}];
-LOOK[7]=LOOK[5];LOOK[8]=LOOK[5];
-const hex=t=>t.split(' ').map(h=>parseInt(h,16)),slot=k=>k===0?[1872,0]:k===8?[1872,2576]:k===7?[0,2576]:[(k-1)%2*1872,848+((k-1)>>1)*576];
-// each class has its own baked sheet; a person's sheet is that class in their colours
-const GEAR=[],loaded=Promise.all(SHEETS.map((u,g)=>new Promise(ok=>{const i=new Image();i.onload=()=>{const c=document.createElement('canvas');c.width=1872;c.height=576;const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(i,0,0);GEAR[g]=x.getImageData(0,0,1872,576);ok()};i.src=u})));
-// the captain, townsfolk and the child on somebody's back come by name
-const FOLKS={},folk=Promise.all(Object.entries(window.FOLK).map(([k,u])=>new Promise(ok=>{const i=new Image();i.onload=()=>{const c=document.createElement('canvas');c.width=i.width;c.height=576;const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(i,0,0);FOLKS[k]=x.getImageData(0,0,i.width,576);ok()};i.src=u})));
-// one of the fifty has a sheet of their own (cast.js). Until it has come their place stays empty; if it takes too long, somebody in their colours stands in for them
-const late=new Map(),strips=[],own=(L,at)=>{const A=CASTS.sheet(L.cast);if(!A)return false;const Q=CASTS.lut(L.cast),o=new ImageData(1872,576),d=new Uint32Array(o.data.buffer);for(let i=0;i<A.length;i++)d[i]=Q[A[i]];UP(o,...at);return true};
+const LOOK={},clad=l=>{if(!l.cast)l.cast={i:CASTS.plain(false,0),v:'a'};return l};   // whoever comes without a picture gets a plain body
+const hex=t=>t.split(' ').map(h=>parseInt(h,16)),slot=k=>k===0?[1872,0]:k===8?[1872,2576]:k===7?[0,2576]:k>8?[3744,(k-9)*576]:[(k-1)%2*1872,848+((k-1)>>1)*576];
+// Everybody has a sheet of their own (cast.js). Until it has come their place stays empty; if it takes too long, a plain figure of the same trade in their colours stands in for them, fetched only then
+const GEAR=[];let older=null;const plainer=()=>older=older||new Promise(ok=>{const s=document.createElement('script');s.src='sheets.js';s.onerror=()=>{s.remove();older=null};s.onload=()=>Promise.all(SHEETS.map((u,g)=>new Promise(ok=>{const i=new Image();i.onload=()=>{const c=document.createElement('canvas');c.width=1872;c.height=576;const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(i,0,0);GEAR[g]=x.getImageData(0,0,1872,576);ok()};i.src=u}))).then(ok);document.head.append(s)});
+// places whose name begins with n are for people who only stand and walk: fourteen squares wide instead of twenty-six
+const wide=k=>(k+'')[0]==='n'?1008:1872,late=new Map(),strips=[],own=(L,at,w)=>{const A=CASTS.sheet(L.cast);if(!A)return false;const Q=CASTS.lut(L.cast),o=new ImageData(w,576),d=new Uint32Array(o.data.buffer);if(w===1872)for(let i=0;i<A.length;i++)d[i]=Q[A[i]];else for(let y=0;y<576;y++)for(let x=0;x<w;x++)d[y*w+x]=Q[A[y*1872+x]];UP(o,...at);return true};
 CASTS.on(()=>{for(const[k,g,at]of[...late.values()])paint(k,g,at);for(let i=strips.length;i--;)if(strips[i]())strips.splice(i,1)});
-const paint=(k,g,at,plain)=>{const L=LOOK[k],to=at||slot(k),id=to+'';if(L.cast&&!plain){if(own(L,to)){late.delete(id);return}if(!late.has(id)||late.get(id)[3]!==L){const q=[k,g,at,L];late.set(id,q);UP(new ImageData(1872,576),...to);setTimeout(()=>{if(late.get(id)===q&&!L.cast.baby)paint(k,g,at,1)},6000)}return}if(!L.cast)late.delete(id);
- const src=GEAR[g]||FOLKS[g],m=new Map();if(!src)return;for(const n in L){if(!BASE[n])continue;const a=hex(BASE[n]),b=hex(L[n]);a.forEach((v,i)=>m.set(v,b[i]))}
- const o=new ImageData(new Uint8ClampedArray(src.data),src.width,576),d=o.data;for(let i=0;i<d.length;i+=4)if(d[i+3]){const v=m.get(d[i]<<16|d[i+1]<<8|d[i+2]);if(v!==undefined){d[i]=v>>16;d[i+1]=v>>8&255;d[i+2]=v&255}}
+const paint=(k,g,at,plain)=>{const L=LOOK[k],to=at||slot(k),id=to+'',w=wide(k);
+ if(!plain){if(own(L,to,w)){late.delete(id);return}if(!late.has(id)||late.get(id)[3]!==L){const q=[k,g,at,L];late.set(id,q);UP(new ImageData(w,576),...to);if(!L.cast.baby)setTimeout(()=>{if(late.get(id)===q)plainer().then(()=>{if(late.get(id)===q)paint(k,g,at,1)})},6000)}return}
+ const src=GEAR[typeof g==='number'?g:0],m=new Map();if(!src)return;for(const n in L){if(!BASE[n])continue;const a=hex(BASE[n]),b=hex(L[n]);a.forEach((v,i)=>m.set(v,b[i]))}
+ const o=new ImageData(w,576),d=o.data,q=src.data;for(let y=0;y<576;y++)for(let x=0;x<w;x++){const i=(y*w+x)*4,j=(y*1872+x)*4;if(!q[j+3])continue;const v=m.get(q[j]<<16|q[j+1]<<8|q[j+2]);if(v!==undefined){d[i]=v>>16;d[i+1]=v>>8&255;d[i+2]=v&255}else{d[i]=q[j];d[i+1]=q[j+1];d[i+2]=q[j+2]}d[i+3]=q[j+3]}
  UP(o,...to)};
 // ---- classes (placeholder numbers): reach in cells, multipliers on hp, attack and walking speed
 const JOB={sword:{n:'검사',g:0,reach:1,hp:1,at:1,sp:1,d:'기본에 충실해요. 가까이서 베어요'},
@@ -233,38 +224,41 @@ addEventListener('DOMContentLoaded',()=>{const cv=$('c');
  $('all').onclick=()=>{sel=null;armed=false;say(HOW);orders()};
   ready.then(async()=>{if(!window.READY)return;await READY;window.PAINTED=1})});
 // ---- the door to the rest of the game
-const FOELOOK={dead:[LOOK[5],LOOK[6]],
- bandit:[{skin:BASE.skin,hair:'1c1614 30241e 4a382c 66503e 84694f',cloth:'2e2018 4c3626 6e5038 90704c b0906a',cape:'2a2416 443a24 605436 7e704a 9c8e62',steel:'2c2420 4a3a30 6c5444 8e725a b09478',eye:'4a3a2a 4a3a2a'},{skin:BASE.skin,hair:'3a1410 5c2018 84301e ac4a2a cc6e40',cloth:'241c1c 3a2c2a 54403a 6e564c 8a7262',cape:'3a0c10 5c1418 802024 a4342e c0503e',steel:'2c2420 4a3a30 6c5444 8e725a b09478',eye:'4a3a2a 4a3a2a'}],
- lord:[{skin:BASE.skin,hair:'2a2420 443a32 62564a 82746a a2968a',cloth:'3c3010 5e4c1a 866c26 ac8c38 ceb25e',cape:'14243a 1e3856 2c5078 40699a 5e88b6',steel:BASE.steel,eye:'2a3a5a 2a3a5a'},{skin:BASE.skin,hair:'4a4a58 77788a a6a8b4 cfd0d4 f4f1e8',cloth:'14243a 1e3856 2c5078 40699a 5e88b6',cape:'3c3010 5e4c1a 866c26 ac8c38 ceb25e',steel:'3a3a44 62626e 8e8e9a bcbcc4 f0f0f0',eye:'2a3a5a 2a3a5a'}]};
-const drawn={},FACES=new Map(),ready=Promise.all([loaded,folk]);
+const drawn={},FACES=new Map(),ready=Promise.resolve(),PLACE9=/^(3744|4752),(\d+)$/;
 const dress=(k,look,g,at)=>{if(window.NOPAINT)return;   // tests that never look at the screen
- const s=(at||slot(k))+'',key=JSON.stringify(look)+g;if(drawn[s]===key)return;drawn[s]=key;LOOK[k]=look;paint(k,g,at)};
+ const s=(at||slot(k))+'',w=wide(k),key=JSON.stringify(look)+g+w,m=PLACE9.exec(s);if(drawn[s]===key)return;
+ // on the right side of the sheet two narrow places lie where one wide one can be: whoever comes wipes out what was there
+ if(m){const o=(m[1]==='3744'?'4752,':'3744,')+m[2];if(w===1872||drawn[o]&&drawn[o].endsWith('1872')){delete drawn[o];late.delete(o)}}
+ drawn[s]=key;LOOK[k]=clad(look);paint(k,g,at)};
+// one after the other, so that a square full of people does not stop the picture for a moment
+// where every frame takes long, more of them at a time, or the last would come many seconds after the first
+const line1=[];let busy=0,lap=0;const soon=(...a)=>{line1.push(a);if(!busy){busy=1;lap=performance.now();const go=()=>{const t=performance.now(),room=Math.min(140,(t-lap)*.4);do{const q=line1.shift();if(!q){busy=0;return}dress(...q.slice(0,4));q[4]&&q[4]()}while(line1.length&&performance.now()-t<room);lap=performance.now();setTimeout(go,line1.length?12:0)};setTimeout(go,0)}},unsoon=()=>{line1.length=0};
 const result=flee=>({won,flee,units:U.filter(u=>!u.foe).map(u=>({id:u.id,down:u.hp<=0,by:u.by&&(u.by.n||u.by),byOwn:u.byOwn,saves:u.saves||0,kills:u.kills||0,betray:u.betray,wild:u.wild}))});
 const finish=flee=>{const res=result(flee);leave();const f=done;done=null;f&&f(res)};
 const leave=()=>{phase='idle';tags.forEach(d=>d.hidden=true);U.forEach(u=>u.el.remove());nums.forEach(q=>q.el.remove());U=[];nums=[];fx=[];shots=[];dots=[];rain=[];shafts=[];document.body.classList.remove('war');orders()};
 const high=l=>l&&l.cast?CASTS.tall(l.cast)/23*.8+.03:0;
-const FK={sword:5,boss:6,bow:7,guard:8,mage:7,rogue:5};
+const FK={sword:[5,9],rogue:[5,9],guard:[8,10],bow:[7,11],mage:[7,11],boss:[6,6]},HEAD={dead:'망자 대장',bandit:'두목',lord:'기사'};
 // party: [{id,n,hp,at,job,evil,kid,mentor,look,s}], foes: [job], kind: whose banner, scale: how tough
-window.BATTLE={TIE,FL:FOELOOK,load(party,foes,kind,scale,name,cb,chief,pairs,tut){TOWN.leave();done=cb;BATTLE.tut=!!tut;BATTLE.ordered=false;tip1=null;HD=tut?66:0;KIND=kind;ties=new Map((pairs||[]).map(([a,b,k])=>[tk(a,b),k]));title=name;FH=FA=scale;team='rush';side=tut?1:1+(Math.random()*4|0);$('place').textContent=name;
+window.BATTLE={TIE,soon,unsoon,load(party,foes,kind,scale,name,cb,chief,pairs,tut){TOWN.leave();done=cb;BATTLE.tut=!!tut;BATTLE.ordered=false;tip1=null;HD=tut?66:0;KIND=kind;ties=new Map((pairs||[]).map(([a,b,k])=>[tk(a,b),k]));title=name;FH=FA=scale;team='rush';side=tut?1:1+(Math.random()*4|0);$('place').textContent=name;
   // nobody begins right behind somebody else, from whichever side the fight is seen
   const mel=party.filter(p=>!p.kid&&JOB[p.job].reach<2),far=party.filter(p=>!p.kid&&JOB[p.job].reach>1),pos={};
   mel.forEach((p,i)=>pos[p.id]=[[3,1],[5,1],[1,1],[6,2],[2,2]][i]);far.forEach((p,i)=>pos[p.id]=[[4,2,6,0,7][i],3]);if(tut){const g=party.find(p=>p.job==='guard'),m=party.find(p=>p.job==='mage');if(g)pos[g.id]=[3,3];if(m)pos[m.id]=[5,0]}   // he waits to be put where he belongs
   party.filter(p=>p.kid).forEach((p,i)=>{const m=pos[p.mentor]||[3+i,1];const on=(a,b)=>Object.values(pos).some(q=>q[0]===a&&q[1]===b);let c=null,m0=99;for(const[a,b]of[[-1,1],[1,1],[0,1],[-1,0],[1,0],[-1,-1],[1,-1],[0,-1]]){const x=m[0]+a,y=m[1]+b;if(x<0||x>7||y<0||y>3||on(x,y))continue;const n=[[1,0],[-1,0],[0,1],[0,-1]].filter(([u,v])=>on(x+u,y+v)).length;if(n<m0){m0=n;c=[x,y]}}if(!c)for(let y=3;y>=0&&!c;y--)for(let x=0;x<8&&!c;x++)if(!on(x,y))c=[x,y];pos[p.id]=c});
-  ALLY=party.map((p,i)=>({...p,k:i,high:high(p.look)}));PA=party.map(p=>pos[p.id]);
-  const fl=FOELOOK[kind]||FOELOOK.dead;{const c=party.find(p=>p.babe);if(c)dress('babe',c.babe.look,c.babe.g,[0,0])}party.forEach((p,i)=>dress(i,p.look,(p.kid?6:JOB[p.job].g)+(p.sex==='f'?7:0)));dress(5,fl[0],0);dress(6,chief?chief.look:fl[1],chief&&chief.sex==='f'?12:5);dress(7,fl[0],2);dress(8,fl[0],1);
+  party.forEach(p=>clad(p.look));ALLY=party.map((p,i)=>({...p,k:i,high:high(p.look)}));PA=party.map(p=>pos[p.id]);
+  unsoon();{const c=party.find(p=>p.babe);if(c)dress('babe',c.babe.look,c.babe.g,[0,0])}party.forEach((p,i)=>dress(i,p.look,(p.kid?6:JOB[p.job].g)+(p.sex==='f'?7:0)));
+  // every second one of a kind is somebody else
+  const seen={},who=foes.map(j=>{const n=seen[FK[j][0]]=(seen[FK[j][0]]??(BATTLE.turn??title.length%2))+1,l=j==='boss'&&chief?chief.look:{cast:CASTS.foe(kind,j,n)},k=FK[j][n&1];dress(k,l,j==='boss'?5:{guard:1,bow:2,mage:2}[j]||0);return[k,l]});
   let f=0,b=0;const fc=[[3,0],[5,1],[1,1],[7,1],[2,2],[6,0],[0,2],[4,1]],BASEF={sword:[92,13],guard:[88,14],bow:[92,13],boss:[200,19]};
-  FOE=foes.map(j=>({n:j==='boss'?(chief?chief.n:'대장'):JOB[j].n,k:FK[j],hp:BASEF[j][0],at:BASEF[j][1],job:j,...(j==='boss'?{s:1.18,...(chief&&chief.look.cast?{look:chief.look,high:high(chief.look)}:{})}:{})}));PF=foes.map(j=>j==='boss'?[4,2]:j==='bow'?[[6,1,3,5][b++],3]:fc[f++]);
+  FOE=foes.map((j,i)=>({n:j==='boss'?(chief?chief.n:HEAD[kind]||'대장'):JOB[j].n,k:who[i][0],look:who[i][1],high:high(who[i][1]),hp:BASEF[j][0],at:BASEF[j][1],job:j,...(j==='boss'?{s:1.18}:{})}));PF=foes.map(j=>j==='boss'?[4,2]:j==='bow'?[[6,1,3,5][b++],3]:fc[f++]);
   WORLD.use('battle');document.body.classList.remove('title');document.body.classList.add('war');$('spd').hidden=true;speed=BATTLE.speed||1;$('spd').textContent=speed+'배속';setup()},
  // somebody walking, as a plain picture: six ways of standing and eight of stepping, in eight directions
- strip(look,g){const c=document.createElement('canvas');c.width=1008;c.height=576;const x=c.getContext('2d');if(look.cast){const f=()=>{const A=CASTS.sheet(look.cast);if(!A)return false;const Q=CASTS.lut(look.cast),o=new ImageData(1008,576),d=new Uint32Array(o.data.buffer);for(let y=0;y<576;y++)for(let X=0;X<1008;X++)d[y*1008+X]=Q[A[y*1872+X]];x.putImageData(o,0,0);return true};if(!f())strips.push(f);return c}const src=GEAR[g]||FOLKS[g],m=new Map();for(const n in look){if(!BASE[n])continue;const a=hex(BASE[n]),b=hex(look[n]);a.forEach((v,i)=>m.set(v,b[i]))}const o=new ImageData(1008,576),d=new Uint32Array(o.data.buffer),q=new Uint32Array(src.data.buffer,src.data.byteOffset,src.width*576),W=Math.min(1008,src.width),M=new Map();for(const[k,v]of m)M.set((k&255)<<16|k&0xff00|k>>16,((v&255)<<16|v&0xff00|v>>16)>>>0);for(let y=0;y<576;y++)for(let X=0;X<W;X++){const v=q[y*src.width+X];if(v>>>24){const r=M.get(v&0xffffff);d[y*1008+X]=((r??(v&0xffffff))|0xff000000)>>>0}}x.putImageData(o,0,0);return c},
- face(look,g,babe){const key=JSON.stringify([look,g,babe?[babe.look,babe.g]:0]);let u=FACES.get(key);if(u)return u;const c=document.createElement('canvas');c.width=c.height=40;
-  const old=(o,l,B)=>{const n=new Map();for(const k in l){if(!BASE[k])continue;const a=hex(BASE[k]),b=hex(l[k]);a.forEach((v,i)=>n.set(v,b[i]))}for(let y=0;y<40;y++)for(let X=0;X<40;X++){const i=((y+8)*B.width+X+16)*4,q=(y*40+X)*4;if(!B.data[i+3])continue;let v=B.data[i]<<16|B.data[i+1]<<8|B.data[i+2];v=n.get(v)??v;o.data[q]=v>>16;o.data[q+1]=v>>8&255;o.data[q+2]=v&255;o.data[q+3]=255}},
-  o=look.cast?CASTS.face(look.cast):new ImageData(40,40);if(!look.cast)old(o,look,GEAR[g]||FOLKS[g]);
-  if(babe&&babe.look.cast){const b=CASTS.face(babe.look.cast,CASTS.cut(look.cast)-CASTS.cut(babe.look.cast)),d=new Uint32Array(o.data.buffer),q=new Uint32Array(b.data.buffer);q.forEach((v,i)=>{if(v)d[i]=v})}else if(babe)old(o,babe.look,FOLKS[babe.g]);
+ strip(look){clad(look);const c=document.createElement('canvas');c.width=1008;c.height=576;const x=c.getContext('2d'),f=()=>{const A=CASTS.sheet(look.cast);if(!A)return false;const Q=CASTS.lut(look.cast),o=new ImageData(1008,576),d=new Uint32Array(o.data.buffer);for(let y=0;y<576;y++)for(let X=0;X<1008;X++)d[y*1008+X]=Q[A[y*1872+X]];x.putImageData(o,0,0);return true};if(!f())strips.push(f);return c},
+ face(look,g,babe){clad(look);const key=JSON.stringify([look,babe?babe.look:0]);let u=FACES.get(key);if(u)return u;const c=document.createElement('canvas');c.width=c.height=40;const o=CASTS.face(look.cast);
+  if(babe){const b=CASTS.face(babe.look.cast,CASTS.cut(look.cast)-CASTS.cut(babe.look.cast)),d=new Uint32Array(o.data.buffer),q=new Uint32Array(b.data.buffer);q.forEach((v,i)=>{if(v)d[i]=v})}
   if(look.dark){const d=new Uint32Array(o.data.buffer);d.forEach((v,i)=>{if(v)d[i]=0xff181210})}c.getContext('2d').putImageData(o,0,0);u=c.toDataURL();if(FACES.size>400)FACES.clear();FACES.set(key,u);return u},
- JOB,ready,dress,
+ JOB,ready,dress,why:()=>[[...late.values()].map(q=>[q[0],q[3].cast]),line1.length,busy],
  // from the menu: draw back, or leave the field as it is for the main screen
- get phase(){return phase},get missing(){return late.size},units:()=>U,get won(){return won},get peril(){let a=0,b=0;for(const u of U)if(!u.foe){a+=Math.max(0,u.hp);b+=u.max||u.hp0||u.mhp||u.hp||1}return b?a/b:1},room(y){if(y+8-90>HD){HD=y+8-90;fit()}},hint(o){if(!tip1||!o||tip1.n!==o.n||tip1.c.join()!==o.c.join()){tip1=o;ft=0}},retreat(){if(phase==='set'||phase==='fight'){drop();won=false;finish(true)}},quit(){drop();done=null;leave()},
+ get phase(){return phase},get missing(){return late.size+line1.length+busy},units:()=>U,get won(){return won},get peril(){let a=0,b=0;for(const u of U)if(!u.foe){a+=Math.max(0,u.hp);b+=u.max||u.hp0||u.mhp||u.hp||1}return b?a/b:1},room(y){if(y+8-90>HD){HD=y+8-90;fit()}},hint(o){if(!tip1||!o||tip1.n!==o.n||tip1.c.join()!==o.c.join()){tip1=o;ft=0}},retreat(){if(phase==='set'||phase==='fight'){drop();won=false;finish(true)}},quit(){drop();done=null;leave()},
  // for tests: who stands where, and where on the screen a body or a cell is
  at:()=>Object.fromEntries(U.filter(u=>!u.foe).map(u=>[u.n,[...u.p]])),spot(n){const u=U.find(u=>u.n===n),[x,z]=W(u.x,u.y);return PRJ2([x,0,z-.8*u.s])},cell(c,lift){const[x,z]=W(...c);return PRJ2([x,0,z-(lift?.8:0)])},
  // for tests: the box around every face

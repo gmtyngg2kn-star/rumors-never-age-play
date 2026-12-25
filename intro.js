@@ -1,7 +1,6 @@
 // Before the first morning. The old world goes by in writing over a town in snow; then it is spring, the new captain stands alone in the square, and the others come one at a time.
 window.INTRO=G=>{const {J,esc,page,btn,TOWN,BATTLE,IT,hub}=G,ui=document.getElementById('ui');
-const DEAD={skin:'26302e 3e4e48 5a6e62 7c9080 a4b4a0',hair:'16181c 24282c 363c3e 4c5452 687068',cloth:'241c1c 3a2c2a 54403a 6e564c 8a7262',cape:'1c1420 2c2030 402e40 564052 6e566a',steel:'2c2420 4a3a30 6c5444 8e725a b09478',eye:'e0402c ff7a50'},
- LATE={hair:'4a4a58 77788a a6a8b4 cfd0d4 f4f1e8',cloth:'1a0c14 32121e 541a28 7a2632 a03a3c',cape:'4a3418 6e5024 947034 b89450 d8b878',steel:'2b3150 4a5a82 7d92b4 b4c6d6 eef6f2'},CHILD={look:{hair:'2a1a1c 4a2c26 6e4630 94663f b88a56'},g:'b0b'};
+const DEAD={cast:CASTS.foe('dead','sword',0)},LATE={cast:{i:CASTS.cap(false),v:'a',hair:'grey',cloth:'wine',cape:'ochre'}},CHILD={look:{cast:{i:CASTS.cap(false),v:'1',baby:1,hair:'brown'}}};
 const pic=(src,c='')=>`<figure class="${c}"><img alt="" src="${src}"></figure>`;
 const STORY=()=>[
  'p망자가 걷기 시작한 지 서른 해가 지났다.',

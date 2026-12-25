@@ -37,15 +37,15 @@ const SCENES={battle:{pit:75*Math.PI/180,up:false,get zoom(){return SCB.zoom},ty
  map:{cam:()=>[0,0],step:dt=>MAP.step(dt)}};
 let SC=SCENES.town,NAME='town';
 // ---- sprites: [x,y,z, sheet x,y,w,h, foot px, world scale, flip, mat]
-const SW=4752,SH=3152;
+const SW=5760,SH=3152;   // more than an iPhone lets one canvas hold: only the painted corner goes through a canvas
 // pictures lie toward the camera on the battlefield; between houses they stand upright and are stretched so that they look the same height
 const spr=(o,x,y,z,sx,sy,sw,sh,ft,ppu,fl,m,ax=1,az=0,sc=SC)=>{const w=sw/ppu/2,sd=ax!==1,cy=sd?1:sc.up?1/Math.cos(sc.pit):Math.cos(sc.pit),cz=sd||sc.up?0:Math.sin(sc.pit),h0=-ft/ppu,h1=(sh-ft)/ppu,b=y+h0*cy,t=y+h1*cy,zb=z-h0*cz,zt=z-h1*cz;let u0=sx/SW,u1=(sx+sw)/SW;if(fl)[u0,u1]=[u1,u0];const v0=(sy+sh)/SH,v1=sy/SH;
  quad([x-w*ax,b,zb-w*az],[x+w*ax,b,zb+w*az],[x+w*ax,t,zt+w*az],[x-w*ax,t,zt-w*az],[x,y,z],m,[[u0,v0],[u1,v0],[u1,v1],[u0,v1]],o)};
 // grass tufts painted into spare sheet space
 const tex=gl.createTexture(),img=new Image();
-const sheetReady=new Promise(r=>{img.onload=()=>{const k=document.createElement('canvas');k.width=SW;k.height=SH;const x=k.getContext('2d');x.drawImage(img,0,0);
+const sheetReady=new Promise(r=>{img.onload=()=>{const k=document.createElement('canvas');k.width=img.width;k.height=img.height;const x=k.getContext('2d');x.drawImage(img,0,0);
  for(let i=0;i<8;i++){const X=900+i*20;for(let b=0;b<11;b++){const h=4+rnd()*9|0,s=rnd()*2-1;let q=X+4+rnd()*12;for(let y=0;y<h;y++){q+=s*y*.05;x.fillStyle=['#1a4238','#2c6440','#55893f','#a3bd52'][Math.min(3,y/h*4|0)];x.fillRect(q|0,672-y-1,1,1)}if(i>5&&b%3==0){x.fillStyle=i==6?'#f6e8cc':'#f58a78';x.fillRect((q|0)-1,672-h-1,3,2);x.fillStyle='#f5c14a';x.fillRect(q|0,672-h-1,1,1)}}}
- gl.bindTexture(gl.TEXTURE_2D,tex);gl.pixelStorei(gl.UNPACK_ALIGNMENT,1);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,k);
+ gl.bindTexture(gl.TEXTURE_2D,tex);gl.pixelStorei(gl.UNPACK_ALIGNMENT,1);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,SW,SH,0,gl.RGBA,gl.UNSIGNED_BYTE,null);gl.texSubImage2D(gl.TEXTURE_2D,0,0,0,gl.RGBA,gl.UNSIGNED_BYTE,k);
  [gl.TEXTURE_MIN_FILTER,gl.TEXTURE_MAG_FILTER].forEach(f=>gl.texParameteri(gl.TEXTURE_2D,f,gl.LINEAR));r()};img.src=window.SHEET});
 window.READY=sheetReady;window.UP=(im,x,y)=>{gl.bindTexture(gl.TEXTURE_2D,tex);gl.texSubImage2D(gl.TEXTURE_2D,0,x,y,gl.RGBA,gl.UNSIGNED_BYTE,im)};
 const Lx=.34,Lz=.94; // shadow quads turn toward the sun
@@ -104,7 +104,7 @@ const draw=()=>{if(NAME==='map')return drawMap();
  const D=[],DS=[];(window.EX||[]).forEach(e=>{const S=e.s||1,q=[e.x,0,e.z,e.c[0],e.c[1],72,72,13,23/S,e.f||0];if(e.flat){const w=72/23*S/2,c=e.c,u0=c[0]/SW,u1=(c[0]+72)/SW,v0=(c[1]+72)/SH,v1=c[1]/SH,h0=-(e.flat-8)/23*S,h1=(72-e.flat+8)/23*S,y=.03+e.z*.001;quad([e.x-w,y,e.z-h0],[e.x+w,y,e.z-h0],[e.x+w,y,e.z-h1],[e.x-w,y,e.z-h1],[e.x,0,e.z],e.dm?-8-e.dm:e.fl?-2-e.fl:-1,[[u0,v0],[u1,v0],[u1,v1],[u0,v1]],D);return}spr(D,...q,e.fl?-2-e.fl:-1);spr(DS,...q,-1,Lx,Lz)});// additive
  const A=[];(window.TILE||[]).forEach(([x,z,w,h,c])=>quad([x-w,.02,z+h],[x+w,.02,z+h],[x+w,.02,z-h],[x-w,.02,z-h],c,9,undefined,A));const bar=(x,y,z,a,l,w,c)=>{const ca=Math.cos(a),sa=Math.sin(a),p=(i,j)=>[x+i*ca-j*sa,y,z+i*sa+j*ca];quad(p(-l,w),p(l,w),p(l,-w),p(-l,-w),c,9,undefined,A)};(window.SHOT||[]).forEach(q=>bar(q.x,1.2,q.z,q.a,q.l,q.w,q.c));(window.DOT||[]).forEach(q=>bar(q.x,1.2,q.z,0,q.s,q.s,q.c));(window.FX||[]).forEach(f=>{const{x,z,a,k}=f,R=(f.R||1.35)*f.s,ca=Math.cos(a),sa=Math.sin(a),p=(i,j)=>[x+(i*ca+j*sa)*R,.9,z+(i*sa-j*ca)*R];quad(p(-1,-1),p(1,-1),p(1,1),p(-1,1),[k,f.t||0,f.k2||0],10,[[0,0],[1,0],[1,1],[0,1]],A)});const mote=(x,y,z,s,c)=>quad([x-s,y-s,z],[x+s,y-s,z],[x+s,y+s,z],[x-s,y+s,z],c,9,undefined,A);
  if(town||cave||fd&&[1,3,4,7,10,11].includes(fd.g))for(let i=0;i<5;i++){const x=-5.5+i*2.6,z=-3.6+(i%2)*2.4,w=.7+.35*(i%3);quad([x+2.6,0,z],[x+2.6+w,0,z],[x-2+w,7,z],[x-2,7,z],[0,0,0],8,undefined,A)}
- if(ruin)RUIN.EYES.forEach(([x,y,z,k])=>{const s=.045;quad([x-s,y-s*1.5,z],[x+s,y-s*1.5,z],[x+s,y+s*1.5,z],[x-s,y+s*1.5,z],[3.4*k,.18*k,.05],9,undefined,A)});
+ if(ruin)RUIN.EYES.forEach(([x,y,z,k,c])=>{const s=.045;quad([x-s,y-s*1.5,z],[x+s,y-s*1.5,z],[x+s,y+s*1.5,z],[x-s,y+s*1.5,z],c?c.map(v=>v*k):[3.4*k,.18*k,.05],9,undefined,A)});
  // fire: small squares of light that rise, lean and go out. lie: seen from high above, they rise up the screen instead of up the air
  const fire=(x,y,z,f,ph,lie)=>{for(let j=0;j<11;j++){const h=(T*(1.5+.12*(j%3))+j*.618+ph*.37)%1,s=.115*f*Math.pow(1-h,.8)*(.8+.3*Math.sin(T*13+j*2.3)),X=x+(Math.sin(T*6.5+j*1.9+ph)*.05+Math.sin(j*2.4)*.055*(1-h))*f,H=h*.52*f,q=j%3?1:.6,c=[(.30-.10*h)*q,(.115-.10*h)*q,(.012-.012*h)*q];   // these add up where they lie over one another, and quickly turn white
   if(lie)quad([X-s,y,z-H+s],[X+s,y,z-H+s],[X+s,y,z-H-s],[X-s,y,z-H-s],c,9,undefined,A);else quad([X-s,y+H-s,z],[X+s,y+H-s,z],[X+s,y+H+s,z],[X-s,y+H+s,z],c,9,undefined,A)}};

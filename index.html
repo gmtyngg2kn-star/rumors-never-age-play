@@ -221,8 +221,6 @@ button:active:not(:disabled){filter:brightness(.84);translate:0 1px}
 <div id="ord"><p id="who"></p><div id="tabs"><button data-t="ord">명령</button><button data-t="job">직업</button><button data-t="evil">성향</button></div><div id="opts"></div><p id="desc"></p></div>
 <div id="bar"><button id="all">전체 선택</button><button id="spd" hidden>1배속</button><button id="go">전투 시작</button></div>
 <script src="sheet.js"></script>
-<script src="sheets.js"></script>
-<script src="folk.js"></script>
 <script src="keep.js"></script>
 <script src="notes.js"></script>
 <script src="sound.js"></script>
@@ -299,7 +297,7 @@ vec3 field(vec2 w,vec2 px,float d,float e,float o){vec3 c;vec2 id;float n=vn(w*1
 void main(){
  bool sp=K<0.,ot=TW>.5||BG>.5&&abs(BG-5.)>.2;vec4 t;
  if(sp){ // crisp pixels whose edges move smoothly, whatever the zoom
-  vec2 z=vec2(4752.,3152.),q=U*z,s=floor(q+.5),w=max(fwidth(q),1e-4);t=texture(X,(s+clamp((q-s)/w,-.5,.5))/z);if(t.a<.5)discard;t.rgb/=t.a;}
+  vec2 z=vec2(5760.,3152.),q=U*z,s=floor(q+.5),w=max(fwidth(q),1e-4);t=texture(X,(s+clamp((q-s)/w,-.5,.5))/z);if(t.a<.5)discard;t.rgb/=t.a;}
  if(SH){if(K>5.5&&K<19.)discard;o=vec4(1);return;}
  if(DK>.5&&K>7.5&&K<8.5)discard;
  if(K>7.5&&K<19.){ // additive: 8 light shaft, 9 mote, 10 slash

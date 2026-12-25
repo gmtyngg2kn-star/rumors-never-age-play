@@ -87,11 +87,19 @@ const FILE=k=>'ayc'.includes(k)?'a':'12'.includes(k)?'c':'b',raw={},asked=new Ma
 const got=(i,f,o)=>{for(const k in o)raw[i+k]=o[k];const a=asked.get(i+f);if(a&&a!==1)a.ok();asked.set(i+f,1);for(const s of seen.slice())s()};
 const ask=(i,f)=>{const k=i+f,a=asked.get(k);if(a===1)return null;if(a)return a.p;const q={};q.p=new Promise(ok=>q.ok=ok);asked.set(k,q);let tries=0;const go=()=>{const s=document.createElement('script');s.src=base+num(i)+f+'.js';s.onerror=()=>{s.remove();if(++tries<6)setTimeout(go,900*tries);else asked.delete(k)};s.onload=()=>s.remove();document.head.append(s)};go();return q.p};
 // the numbers of one sheet, or null while it is still on its way
-const LIM=innerWidth<900?14:22,sheet=c=>{const k=c.i+c.v;let a=open.get(k);if(a){open.delete(k);open.set(k,a);return a}if(!raw[k]){ask(c.i,FILE(c.v));return null}a=unpack(raw[k]);open.set(k,a);while(open.size>LIM)open.delete(open.keys().next().value);return a};
+const LIM=innerWidth<900?24:32,sheet=c=>{const k=c.i+c.v;let a=open.get(k);if(a){open.delete(k);open.set(k,a);return a}if(!raw[k]){ask(c.i,FILE(c.v));return null}a=unpack(raw[k]);open.set(k,a);while(open.size>LIM)open.delete(open.keys().next().value);return a};
 // ---- faces: all of them are here from the start, in two sheets of small squares
 let FC=null;const FN={};P.faces.keys.split(' ').forEach((k,i)=>FN[k]=i);
 const faceOf=(c,up=0)=>{if(!FC)FC=P.faces.d.map(unpack);const q=FN[c.i+c.v]??FN[c.i+'a'],A=FC[q/208|0],n=q%208,L=lut(c),im=new ImageData(40,40),d=new Uint32Array(im.data.buffer),X=n%26*S,Y=(n/26|0)*S;for(let y=0;y<40;y++)for(let x=0;x<40;x++)if(y+up>=0&&y+up<40)d[y*40+x]=L[A[(Y+y+up)*W+X+x]];return im},cut=c=>P.cut[c.i+c.v]??P.cut[c.i+'a'];
-window.CASTS={C,RAISED,TRADE,unpack,lut,sheet,face:faceOf,cut,put:got,
+// everybody who is not for hire (tools/people/others.h): where each of them begins. Foes: two with swords, two with shields, two with bows, one who leads
+const OT={dead:54,king:61,bandit:62,lord:69,cap:76,folk:78,town:{home:85,port:87,farm:89,north:91,castle:93}},AT={sword:0,rogue:0,guard:2,bow:4,mage:4,boss:6};
+const EYEC=28,eyes=new Map();
+window.CASTS={OT,foe:(kind,job,n=0)=>({i:kind==='king'?OT.king:(OT[kind]||OT.dead)+AT[job]+(job==='boss'?0:n&1),v:'a'}),cap:f=>OT.cap+(f?1:0),
+ // all who may stand on the other side, to have their pictures here in good time
+ band:kind=>kind==='king'?[{i:OT.king,v:'a'}]:[0,1].flatMap(n=>['sword','guard','bow'].map(j=>CASTS.foe(kind,j,n))).concat(CASTS.foe(kind,'boss')),
+ // where the burning eyes are, for each way of facing: dots from the middle and above the feet. Null until the picture is here
+ eyes(c){const k=c.i+c.v;let E=eyes.get(k);if(E)return E;const A=sheet(c);if(!A)return null;E=[];for(let d=0;d<8;d++){const X=[],Q=[];for(let x=0;x<S;x++){let n=0,t=0;for(let y=0;y<S;y++){const v=A[(d*S+y)*W+x];if(v&&((v-1)/6|0)===EYEC&&(v-1)%6<5){n++;t+=y}}if(n)X.push([x,n,t])}for(const[x,n,t]of X){const l=Q.at(-1);if(l&&x-l.e<2){l.e=x;l.n+=n;l.x+=x*n;l.t+=t}else Q.push({e:x,n,x:x*n,t})}E.push(Q.filter(q=>q.n>1).map(q=>[q.x/q.n+.5-S/2,S-13-q.t/q.n]))}eyes.set(k,E);return E},
+ C,RAISED,TRADE,unpack,lut,sheet,face:faceOf,cut,put:got,
  // the colours of a head, for pictures that are painted the older way
  hair:i=>P.ink[C[i].g||P.p[i][HAIR]||P.base[HAIR]],skin:i=>P.ink[P.p[i][SKIN]||P.base[SKIN]],on:f=>seen.push(f),
  // the four bodies that nothing is told about, for people whose name is none of the fifty: two men, two women
