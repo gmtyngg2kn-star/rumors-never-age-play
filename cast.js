@@ -80,7 +80,9 @@ const unpack=t=>{const s=atob(t),n=s.length,B=new Uint8Array(n+8);for(let i=0;i<
 // ---- the colours of one person: their own, and what age and a better blade change
 const ramp=t=>{const a=(P.ink[t]||t).split(' ').map(h=>parseInt(h,16));while(a.length<5)a.push(a.at(-1));return a.slice(0,5)},LUTS=new Map();
 const lut=c=>{const k=JSON.stringify(c);let L=LUTS.get(k);if(L)return L;const w=c.baby?c.who:c.i,own=w===undefined?{}:P.p[w],own0=C[w]||{},R={...P.base,...own};if(!own[TRIM])R[TRIM]=R[GOLD];const h=c.hair||own0.g||R[HAIR];R[BEARD]=c.hair||own0.g||own[BEARD]||h;R[HAIR]=h;if(c.v==='c')R[BLADE]=WOODEN;else if(c.blade)R[BLADE]=c.blade;if(c.steel)R[STEEL]=c.steel;if(c.cloth)R[CLO]=c.cloth;if(c.cape)R[CAPE]=c.cape;if(c.baby){R[34]='6a5648 9a8470 c8b498 e8dcc0 fffaea';R[32]='5a1c24 8a2c30 b84a40 d87858 f0a884'}
- L=new Uint32Array(256);for(const m in R){const a=ramp(R[m]);a.push((a[0]>>16)*.55<<16|(a[0]>>8&255)*.55<<8|(a[0]&255)*.55);a.forEach((v,l)=>{const i=1+m*6+l;if(i<256)L[i]=(0xff000000|(v&255)<<16|v&0xff00|v>>16)>>>0})}
+ if(c.shade)for(const m in R)R[m]=+m===BLADE?'2a2350 4a3f86 7a6cc4 b0a4f0 e6e0ff':'0a0814 120e20 1c1632 2a2148 3c3064';
+ if(c.stone)for(const m in R)R[m]=ramp(R[m]).map(v=>{const q=Math.min(1,.12+1.05*((v>>16)*.3+(v>>8&255)*.55+(v&255)*.15)/255),f=(a,b)=>Math.round(a+(b-a)*q);return(f(42,236)<<16|f(40,229)<<8|f(54,214)).toString(16).padStart(6,'0')}).join(' ');
+ L=new Uint32Array(256);for(const m in R){const a=ramp(R[m]);a.push(c.shade?0x5a4a9c:(a[0]>>16)*.55<<16|(a[0]>>8&255)*.55<<8|(a[0]&255)*.55);a.forEach((v,l)=>{const i=1+m*6+l;if(i<256)L[i]=(0xff000000|(v&255)<<16|v&0xff00|v>>16)>>>0})}
  if(LUTS.size>80)LUTS.delete(LUTS.keys().next().value);LUTS.set(k,L);return L};
 // ---- fetching. a: grown, young and child; b: old, and raised to another trade; c: a child on the back
 const FILE=k=>'ayc'.includes(k)?'a':'12'.includes(k)?'c':'b',raw={},asked=new Map(),open=new Map(),seen=[],num=i=>String(i).padStart(2,'0');let base='people/';
@@ -92,7 +94,7 @@ const LIM=innerWidth<900?24:32,sheet=c=>{const k=c.i+c.v;let a=open.get(k);if(a)
 let FC=null;const FN={};P.faces.keys.split(' ').forEach((k,i)=>FN[k]=i);
 const faceOf=(c,up=0)=>{if(!FC)FC=P.faces.d.map(unpack);const q=FN[c.i+c.v]??FN[c.i+'a'],A=FC[q/208|0],n=q%208,L=lut(c),im=new ImageData(40,40),d=new Uint32Array(im.data.buffer),X=n%26*S,Y=(n/26|0)*S;for(let y=0;y<40;y++)for(let x=0;x<40;x++)if(y+up>=0&&y+up<40)d[y*40+x]=L[A[(Y+y+up)*W+X+x]];return im},cut=c=>P.cut[c.i+c.v]??P.cut[c.i+'a'];
 // everybody who is not for hire (tools/people/others.h): where each of them begins. Foes: two with swords, two with shields, two with bows, one who leads
-const OT={dead:54,king:61,bandit:62,lord:69,cap:76,folk:78,town:{home:85,port:87,farm:89,north:91,castle:93}},AT={sword:0,rogue:0,guard:2,bow:4,mage:4,boss:6};
+const OT={dead:54,king:61,bandit:62,lord:69,cap:76,folk:78,town:{home:85,port:87,farm:89,north:91,castle:93},knight:95,bare:96,old:98},AT={sword:0,rogue:0,guard:2,bow:4,mage:4,boss:6};
 const EYEC=28,eyes=new Map();
 window.CASTS={OT,foe:(kind,job,n=0)=>({i:kind==='king'?OT.king:(OT[kind]||OT.dead)+AT[job]+(job==='boss'?0:n&1),v:'a'}),cap:f=>OT.cap+(f?1:0),
  // all who may stand on the other side, to have their pictures here in good time

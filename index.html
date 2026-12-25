@@ -36,7 +36,7 @@ canvas{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:
 #town{position:fixed;inset:0;pointer-events:none;font:700 15px/1.3 "Apple SD Gothic Neo","Noto Sans KR",system-ui,sans-serif;color:#fff6e0;-webkit-tap-highlight-color:transparent}#town[hidden]{display:none}
 #town .hud{position:absolute;left:0;right:0;top:0;pointer-events:auto}#town button{pointer-events:auto;font:inherit;color:#fff6e0;cursor:pointer;}#town button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 .pl{position:absolute;left:0;top:0;padding:4px 10px 5px;background:#12141ce8;border:2px solid #6b5836;white-space:nowrap;font-size:14px!important}.pl::after{content:"";position:absolute;left:50%;bottom:-7px;width:8px;height:8px;margin-left:-5px;background:#12141c;border:solid #6b5836;border-width:0 2px 2px 0;transform:rotate(45deg)}
-.pl.on{border-color:#f2c46a;color:#f2c46a!important}.pl.on::after{border-color:#f2c46a}.pl.todo{border-color:#e2a07e;background:#7a2a22f0}.pl.todo::after{border-color:#e2a07e;background:#7a2a22}.pl.far{background:#12141cc4;border-color:#3a3a48;font-size:13px!important;padding:3px 8px}.pl.far::after{display:none}.pl[hidden]{display:none}
+.pl.on{border-color:#f2c46a;color:#f2c46a!important}.pl.on::after{border-color:#f2c46a}.pl.todo{border-color:#e2a07e;background:#7a2a22f0}.pl.todo::after{border-color:#e2a07e;background:#7a2a22}.pl.far{background:#12141cc4;border-color:#3a3a48;font-size:13px!important;padding:3px 8px}.pl.far::after{display:none}.pl.shut{color:#a39aa8!important;background:#12121ae0;border-color:#4a4552;text-decoration:line-through}.pl.shut::after{border-color:#4a4552}.pl.on.shut{border-color:#f2c46a}.pl[hidden]{display:none}
 .sp{position:absolute;left:0;top:0;max-width:190px;padding:6px 10px;background:#d8c8a2;color:#2a2018;font:400 15px/1.45 "Gowun Batang",serif;word-break:keep-all;transition:opacity .25s}.sp::after{content:"";position:absolute;left:var(--t,50%);bottom:-6px;width:9px;height:9px;margin-left:-5px;background:#d8c8a2;transform:rotate(45deg)}
 #jz{position:absolute;left:0;bottom:0;width:62%;height:46%;pointer-events:auto;touch-action:none}#jo{position:absolute;left:24px;bottom:88px;transition:opacity .2s;opacity:.82;width:124px;height:124px;border-radius:50%;border:3px solid #c9b48a99;background:#12141c70;pointer-events:none}#jo.held{opacity:1;border-color:#f2c46a}#jo i{position:absolute;left:50%;top:50%;width:54px;height:54px;margin:-27px;border-radius:50%;background:#fff3d6e6;box-shadow:0 4px 0 #2a2114;pointer-events:none}
 #ac{position:absolute;right:16px;bottom:84px;min-height:56px;padding:0 20px;background:#93352b;border:2px solid #e2a07e;font-size:18px!important}#ac[hidden]{display:none}#mn{position:absolute;right:16px;bottom:28px;min-height:44px;padding:0 14px;background:#171a24e8;border:2px solid #6b5836}
@@ -117,7 +117,8 @@ body:not(.war) #top,body:not(.war) #bar,body:not(.war) #ord{display:none}
 .pl.far.todo{background:#7a2a22f0;border-color:#e2a07e;font-size:14px!important}
 /* a phone on its side: one row of numbers, and the answers beside the words instead of on top of them */
 @media(min-aspect-ratio:1/1) and (max-height:500px){#ui .hud{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 8px;padding:6px 12px 7px}#ui .hr{margin:0;gap:6px}#ui .hr.three{flex:0 1 380px}#ui .hx{flex-basis:100%;margin-top:0!important}.pg{max-width:780px;padding-top:10px;gap:10px}.pg h1{font-size:26px}.pg>.vg,.pg:has(.tbs)>.vg{position:static;z-index:auto}.foot{padding:9px 14px 12px}.pg .foot button{min-height:46px;padding-block:5px}
-#ui.evb:not(.bare) .pg.ev{display:grid;grid-template-columns:minmax(0,1fr) minmax(210px,34%);grid-template-rows:1fr auto;max-width:900px;padding-top:0}#ui.evb:not(.bare) .who1{align-self:end;padding-top:8px}#ui.evb:not(.bare) .who1 img{width:68px}#ui.evb:not(.bare) .card{margin-right:0;min-height:calc((100vh - var(--hh,60px))*.62/var(--fs,1));box-sizing:border-box;gap:8px;padding:12px 16px 14px}#ui.evb:not(.bare) .foot{grid-column:2;grid-row:1/3;align-self:end;margin-left:0;max-height:none;box-shadow:none;border-top:3px solid #6b5836;border-left:1px solid #3a3a48;padding:12px 14px 14px;min-height:calc((100vh - var(--hh,60px))*.62/var(--fs,1));box-sizing:border-box;justify-content:center;align-content:center}.vg.in{margin-top:4px}#ui .hi.gold u{right:4px;bottom:-15px}}
+#ui.evb:not(.bare) .pg.ev{display:grid;grid-template-columns:minmax(0,1fr) minmax(210px,34%);grid-template-rows:1fr auto;max-width:900px;padding-top:0}#ui.evb:not(.bare) .who1{align-self:end;padding-top:8px}#ui.evb:not(.bare) .who1 img{width:68px}#ui.evb:not(.bare) .card{margin-right:0;min-height:calc((100vh - var(--hh,60px))*.62/var(--fs,1));box-sizing:border-box;gap:8px;padding:12px 16px 14px}#ui.evb:not(.bare) .foot{grid-column:2;grid-row:1/3;align-self:end;margin-left:0;max-height:none;box-shadow:none;border-top:3px solid #6b5836;border-left:1px solid #3a3a48;padding:12px 14px 14px;min-height:calc((100vh - var(--hh,60px))*.62/var(--fs,1));box-sizing:border-box;justify-content:center;align-content:center}#ui.evb.scn:not(.bare) .card{grid-row:2;min-height:0;gap:6px;padding:10px 16px 12px}#ui.evb.scn:not(.bare) .foot{grid-row:2;align-self:stretch;min-height:0}#ui.evb.bare .card{gap:5px;padding:9px 18px 6px}#ui.evb.bare .card p{line-height:1.5}.vg.in{margin-top:4px}#ui .hi.gold u{right:4px;bottom:-15px}}
+@media(min-aspect-ratio:1/1) and (max-height:500px) and (max-width:799px){#ui.evb.scn .hr.three{display:none}}
 @media(min-aspect-ratio:1/1) and (max-height:500px) and (min-width:800px){#town>.vg,#road>.vg{left:452px;right:12px;width:auto;top:14px!important}}
 /* the open road: the same furniture as the street */
 #road{position:fixed;inset:0;pointer-events:none;font:700 15px/1.3 "Apple SD Gothic Neo","Noto Sans KR",system-ui,sans-serif;color:#fff6e0;-webkit-tap-highlight-color:transparent}#road[hidden]{display:none}#road .hud{position:absolute;left:0;right:0;top:0;pointer-events:auto}#road button{pointer-events:auto;font:inherit;color:#fff6e0;cursor:pointer}#road button:focus-visible{outline:3px solid #fff;outline-offset:2px}
@@ -147,7 +148,7 @@ body:not(.war) #top,body:not(.war) #bar,body:not(.war) #ord{display:none}
 .tr1{display:grid;grid-template-columns:46px minmax(0,1fr) 52px 52px;gap:9px;align-items:center;background:#1a1d27;border:2px solid #6b5836;padding:9px 10px}.tr1 img{width:46px;height:46px;image-rendering:pixelated}.tr1 b{font-size:18px}.tr1 span{display:block;font-size:14.5px;color:#d3c6aa}.pg .tr1 button{min-height:50px;padding:0;text-align:center;font-size:24px;border:2px solid #4a4f60}.nob{width:54px;height:54px;border:2px dashed #3a3a48;display:block;box-sizing:border-box}.pg .rl p{display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:9px;align-items:center;font-size:16px;line-height:1.9}.rl img{width:26px;height:26px;image-rendering:pixelated}.rl em{font:700 16px/1 "Apple SD Gothic Neo","Noto Sans KR",system-ui,sans-serif;color:#f2c46a}.pg .lr{font-style:normal;color:#f2dca0;font-size:18px}.sm{font-size:16px}
 /* the folded map */
 #ui.chart{background:radial-gradient(#2a221a,#0f0d12)}.chart .pg{gap:10px;padding-top:12px}.mapbox{position:relative;width:100%;max-width:calc((100vh - 330px)*188/164);min-width:270px;margin:0 auto}.mapbox canvas{position:static;width:100%;height:auto;image-rendering:pixelated;filter:drop-shadow(0 8px 14px #000a)}
-.pg .mk{position:absolute;min-height:44px;min-width:44px;padding:0;background:none;transform:translate(-50%,-50%);font:700 13px/1.15 "Apple SD Gothic Neo","Noto Sans KR",system-ui,sans-serif;text-align:center;color:#3a2016;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;white-space:nowrap}.mk span{padding:0 4px;background:#ecd9a8d9;transform:translateY(9px)}.mk:not(.x){justify-content:flex-start}.mk:not(.x) span{transform:translateY(-3px)}.mk:not(.x) i{right:-13px;top:-7px}.mk.on span{background:#7a2a22;color:#fff6e0}.mk.q span{color:#6a5232}.mk i{position:absolute;right:2px;top:-2px;font-style:normal;font-weight:900;font-size:19px;color:#b0281e;text-shadow:0 0 2px #ecd9a8,0 0 2px #ecd9a8}.mk.x span{color:#8e2f27}.mk.on.x span{color:#fff6e0}.me1{position:absolute;width:20px;height:20px;transform:translate(-50%,-78%);pointer-events:none;animation:me1 1.1s infinite alternate}@keyframes me1{to{margin-top:-4px}}
+.pg .mk{position:absolute;min-height:44px;min-width:44px;padding:0;background:none;transform:translate(-50%,-50%);font:700 13px/1.15 "Apple SD Gothic Neo","Noto Sans KR",system-ui,sans-serif;text-align:center;color:#3a2016;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;white-space:nowrap}.mk span{padding:0 4px;background:#ecd9a8d9;transform:translateY(9px)}.mk:not(.x){justify-content:flex-start}.mk:not(.x) span{transform:translateY(-3px)}.mk:not(.x) i{right:-13px;top:-7px}.mk.on span{background:#7a2a22;color:#fff6e0}.mk.q span{color:#6a5232}.mk i{position:absolute;right:2px;top:-2px;font-style:normal;font-weight:900;font-size:19px;color:#b0281e;text-shadow:0 0 2px #ecd9a8,0 0 2px #ecd9a8}.mk i.kn{right:-15px;top:-9px}.mk i.kn img{width:24px;height:24px;image-rendering:pixelated;filter:drop-shadow(0 0 1px #ecd9a8) drop-shadow(0 0 1px #ecd9a8)}.mk i.sh{color:#5a4030;font-size:16px}.mk.x span{color:#8e2f27}.mk.on.x span{color:#fff6e0}.me1{position:absolute;width:20px;height:20px;transform:translate(-50%,-78%);pointer-events:none;animation:me1 1.1s infinite alternate}@keyframes me1{to{margin-top:-4px}}
 .ci{background:#1a1d27;border-left:4px solid #6b5836;padding:11px 14px;display:flex;flex-direction:column;gap:5px;min-height:132px}.ci h2{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin:0!important}.ci h2 small{font:700 15px/1.3 "Apple SD Gothic Neo","Noto Sans KR",system-ui,sans-serif;color:#f2c46a;white-space:nowrap}.pg .ci p{font-size:15.5px;line-height:1.5}.ci .lo{color:#8fe09a}.ci .hi1{color:#f2a07a}
 /* trade */
 .gd1{display:grid;grid-template-columns:40px minmax(0,1fr) auto auto;gap:6px 8px;align-items:center;background:#1a1d27;padding:8px 9px}.gd1 img{width:40px;height:40px;image-rendering:pixelated}.gd1 b{font-size:17px}.gd1 .pr{font:700 16px/1.2 "Apple SD Gothic Neo","Noto Sans KR",system-ui,sans-serif;color:#ffe9b8;margin-left:7px;white-space:nowrap}.gd1 span.o{display:block;font-size:14px;line-height:1.4;color:#c8bb9f}.pg .gd1 button{min-height:48px;min-width:56px;padding:4px 8px;text-align:center;font-size:16px;border:2px solid #4a4f60}.pg .gd1 button small{font-size:12.5px;line-height:1.2;margin:0;white-space:nowrap}.pg .gd1 button.b1{border-color:#c9a35a}.tag{font:700 12.5px/1 "Apple SD Gothic Neo","Noto Sans KR",system-ui,sans-serif;padding:3px 6px;margin-left:6px;vertical-align:2px;white-space:nowrap}.tag.lo{background:#23402a;color:#9fe0a8}.tag.hi1{background:#4a2620;color:#ffb49a}
@@ -178,6 +179,8 @@ body:not(.war) #top,body:not(.war) #bar,body:not(.war) #ord{display:none}
 .mg{display:grid;grid-template-columns:1fr 1fr;gap:9px}#ov small{word-break:keep-all}#ov .mg button{min-height:72px;padding:10px 14px;text-align:left;font-weight:700;font-size:18px;border:2px solid #3f4454}
 #ov .mr{display:grid;grid-template-columns:60px minmax(0,1fr);gap:12px;align-items:center;padding:8px 10px!important;font-weight:400!important}.mr img{width:60px;height:60px;image-rendering:pixelated;background:#343a4a}.mr i{font-style:normal;color:#f0927c}.mr b{font-size:18px}
 .lg{list-style:none;margin:0;padding:0}.lg li{display:grid;grid-template-columns:54px minmax(0,1fr);gap:10px;padding:11px 0;border-bottom:1px solid #2b2f3c;word-break:keep-all}.lg b{color:#f2c46a}
+.k5{display:flex;justify-content:center;gap:4px}.k5 img{width:min(16%,64px);aspect-ratio:1;image-rendering:pixelated;background:#262b3a}.kt{list-style:none;margin:0;padding:0}.kt li{display:grid;grid-template-columns:18px minmax(0,1fr);gap:1px 12px;padding:9px 0;border-top:1px solid #3a3f4e;word-break:keep-all}.kt li::before{content:"";width:14px;height:14px;margin-top:6px;border:2px solid #5a5f6e}.kt li.on::before{border-color:#f2c46a;background:#f2c46a}.kt b{font-weight:400;font-size:17.5px;color:#a09ca6}.kt .on b{color:#f4ead2}.kt small{grid-column:2;color:#8f8b96!important}.kt .on small{color:#c8a868!important}.kf{display:flex;justify-content:space-between;align-items:baseline;border-top:1px solid #3a3f4e;padding-top:12px;font-size:18px;color:#d3c6aa}.kf b{font-size:20px}
+.pg .tr5{padding:10px 14px;background:#1f2330;border-left:3px solid #f2c46a}.tr5 b{display:block;font-size:15px;color:#f2c46a}.tr5 small{display:block;margin:2px 0 0!important}
 .bk{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:7px}#ov .bk button{position:relative;display:flex;flex-direction:column;align-items:center;gap:2px;padding:5px 2px 6px;background:#1a1d27;border:2px solid transparent;font-size:14px;min-height:0}#ov .bk button:disabled{opacity:1;color:#6d6a7c}#ov .bk [aria-pressed=true]{border-color:#c9a35a}.bk img{width:min(100%,64px);aspect-ratio:1;image-rendering:pixelated;background:#262b3a}.bk s{position:absolute;right:5px;top:5px;width:8px;height:8px;background:#e8be68;transform:rotate(45deg)}.cap.bc{position:sticky;top:-16px;z-index:2;border-bottom:3px solid #6b5836;align-items:start}.cap.bc span{word-break:keep-all}.cap.bc .ep{white-space:nowrap}
 #lsn [aria-pressed=true]{background:#c9a35a;border-color:#ffe2a0;color:#1a1408}#lsn h2{margin:18px 0 8px}.t3.t2{grid-template-columns:1fr 1fr}
 .sg{display:flex;gap:7px}#ov .sg button{flex:1;min-height:50px;border:2px solid #3f4454;font-weight:700;font-size:16px}#ov .sg [aria-pressed=true]{background:#c9a35a;border-color:#ffe2a0;color:#1a1408}
@@ -247,6 +250,7 @@ button:active:not(:disabled){filter:brightness(.84);translate:0 1px}
 <script src="intro.js"></script>
 <script src="guide.js"></script>
 <script src="family.js"></script>
+<script src="knight.js"></script>
 <script src="life.js"></script>
 <script src="hear.js"></script>
 <script id="lib" type="x">#version 300 es
@@ -260,7 +264,7 @@ in vec3 p;in vec3 n;in vec2 u;in float m;uniform mat4 M;uniform vec3 E;uniform f
 void main(){P=p;N=n;U=u;K=m;gl_Position=M*vec4(p,1);if(BI>0.){vec4 q=M*vec4(p+normalize(E-p)*BI,1);gl_Position.z=q.z/q.w*gl_Position.w;}}</script>
 <script id="fs" type="x">
 in vec3 P,N;in vec2 U;flat in float K;out vec4 o;
-uniform sampler2D X;uniform sampler2DShadow Z;uniform mat4 SM;uniform float T;uniform vec3 E,LP[12],LC[12];uniform int LN;uniform bool SH;uniform float GR,SN,TR;uniform vec3 SU,AM;uniform sampler2D LM;uniform vec3 LS;uniform vec4 HC;uniform vec2 FG,GC;uniform vec3 FC;
+uniform sampler2D X;uniform sampler2DShadow Z;uniform mat4 SM;uniform float T;uniform vec3 E,LP[12],LC[12];uniform int LN;uniform bool SH;uniform float GR,SN,TR;uniform vec3 SU,AM;uniform float GM;uniform sampler2D LM;uniform vec3 LS;uniform vec4 HC;uniform vec2 FG,GC;uniform vec3 FC;
 // two programs come out of this: one for the places a fight stands on, one for everything else. Neither carries what only the other needs
 #if FIELD
 uniform float BG;const float TW=0.,DK=0.;
@@ -272,10 +276,14 @@ vec3 rp(vec3 a,vec3 b,vec3 c,vec3 d,float v){return v<.3?a:v<.55?b:v<.8?c:d;}
 #if FIELD
 vec2 cells(vec2 q,float j,out vec2 id){vec2 i=floor(q),f=q-i;float b1=9.,b2=9.;for(int y=-1;y<2;y++)for(int x=-1;x<2;x++){vec2 k=vec2(x,y),r=k+.5-j*.5+j*vec2(h1(i+k),h1(i+k+17.))-f;float l=max(abs(r.x),abs(r.y))*.6+length(r)*.5;if(l<b1){b2=b1;b1=l;id=i+k;}else b2=min(b2,l);}return vec2(b1,b2-b1);}
 // the grounds a fight can stand on. w: where, d: a grain of dust, e: how ragged the edge is here, o: outside the board when above nothing
-bool wet=false;
+bool wet=false;float hot=0.;
 vec3 field(vec2 w,vec2 px,float d,float e,float o){vec3 c;vec2 id;float n=vn(w*1.3),m=vn(w*5.),v;
  vec3 g0=vec3(.10,.22,.17),g1=vec3(.17,.33,.18),g2=vec3(.27,.41,.21),g3=vec3(.42,.51,.25);float gv=(n*.5+vn(w*7.)*.3+d*.28+(h1(vec2(px.x,floor(px.y/3.)))>.86?.22:0.))*.95;
- if(BG<1.5||BG>10.5){ // trodden earth, ruts, grass that comes in from the sides
+ if(BG>11.5){ // the stones of a square that has burnt: soot in patches, and here and there something still alive between them
+  vec2 r=cells(w*vec2(1.12,1.38),.6,id);v=.27+.40*h1(id+5.)+.20*d*m;if(r.y<.07)v=.05;else if(r.y<.14)v+=.20;c=rp(vec3(.21,.17,.19),vec3(.43,.35,.34),vec3(.55,.45,.41),vec3(.70,.59,.50),v);
+  float so=vn(w*.42+5.)+.30*vn(w*1.7)+.12*(d-.5);if(so>.74){c*=mix(.62,.30,smoothstep(.74,.96,so));if(so>.90&&r.y<.09&&vn(w*2.3+vec2(0.,T*.18))+.25*sin(T*1.7+w.x*3.+w.y*2.)>.62)hot=.55+.45*sin(T*2.1+h1(id)*9.);}
+  if(h1(floor(px/2.)+13.)>.988)c=h1(floor(px/2.)+14.)>.5?vec3(.62,.58,.56):vec3(.13,.11,.12);if(h1(floor(px/3.)+7.)>.985)c=vec3(.30,.22,.19);}
+ else if(BG<1.5||BG>10.5){ // trodden earth, ruts, grass that comes in from the sides
   float pa=BG<1.5?o+e*1.5-.9:abs(w.x-.9*sin(w.y*.22+.6))-3.3+e*1.3;if(pa>0.){c=rp(g0,g1,g2,g3,gv);if(pa<.10)c*=.6;if(h1(floor(px/2.)+3.)>.993)c=vec3(.93,.86,.55);}
   else{float ru=min(abs(abs(w.x-.9*sin(w.y*.22+.6))-1.25),abs(w.y*.0+9.));v=.34+.34*vn(w*2.1)+.16*d+.12*m-smoothstep(.30,.05,ru)*.20*(.5+m);c=rp(vec3(.22,.15,.12),vec3(.39,.28,.20),vec3(.51,.38,.26),vec3(.64,.50,.35),v);if(h1(floor(px/3.)+7.)>.975)c=h1(floor(px/3.)+8.)>.5?vec3(.52,.47,.44):vec3(.30,.24,.21);if(vn(w*1.1+9.)+.2*(m-.5)+.12*(d-.5)>.78)c=mix(c,rp(g0,g1,g2,g3,gv),.8);}}
  else if(BG<2.5){float ex=abs(w.x)-5.55;bool wa=ex>0.||w.y<-3.9-.5*vn(vec2(w.x*.9,2.))-(abs(w.x)>1.4?1.:0.);if(wa){float s=vn(vec2(w.x*.7-T*.55,w.y*2.2)),s2=vn(vec2(w.x*1.6-T*.9,w.y*5.));c=mix(vec3(.08,.20,.27),vec3(.13,.30,.36),step(.5,s));if(s*s2>.40)c=vec3(.48,.64,.66);if(ex>0.&&ex<.16+.12*s2&&w.y>-4.2)c=vec3(.62,.74,.75);wet=true;}
@@ -296,7 +304,7 @@ vec3 field(vec2 w,vec2 px,float d,float e,float o){vec3 c;vec2 id;float n=vn(w*1
  return c;}
 #endif
 void main(){
- bool sp=K<0.,ot=TW>.5||BG>.5&&abs(BG-5.)>.2;vec4 t;
+ float AH=GM>.3&&GM<.8?1.:0.;bool sp=K<0.,ot=TW>.5||BG>.5&&abs(BG-5.)>.2;vec4 t;
  if(sp){ // crisp pixels whose edges move smoothly, whatever the zoom
   vec2 z=vec2(6768.,3152.),q=U*z,s=floor(q+.5),w=max(fwidth(q),1e-4);t=texture(X,(s+clamp((q-s)/w,-.5,.5))/z);if(t.a<.5)discard;t.rgb/=t.a;}
  if(SH){if(K>5.5&&K<19.)discard;o=vec4(1);return;}
@@ -318,7 +326,7 @@ void main(){
    float e=vn(w.xz*1.7)*.8+vn(w.xz*5.)*.25;
    float pa=TW>.5?min(min(length((w.xz-vec2(0.,1.2))*vec2(.92,1.))-6.1,abs(w.x-.35*sin(w.z*.45))-1.9),max(abs(w.z+3.6)-1.5,abs(w.x)-15.)):min(abs(w.z-.25*sin(w.x*.7))-1.5,max(abs(w.x)-1.25,w.z));vec2 bg=vec2(w.x/1.3,(GC.y-w.z)/GC.x)+4.;vec2 bq=abs(bg-4.)-4.;if(TW<.5)pa=min(pa,max(bq.x,bq.y)*1.3-1.);pa+=e*.8-.35;if(DK>.5)pa=-1.;
 #if FIELD
-   if(true)c=field(w.xz,px,d,e,max(abs(w.x)-5.3,abs(w.z-2.7)-6.6));else if(pa<0.){
+   if(true){c=field(w.xz,px,d,e,max(abs(w.x)-5.3,abs(w.z-2.7)-6.6));em=vec3(1.7,.46,.07)*max(hot,0.);}else if(pa<0.){
 #else
    if(pa<0.){
 #endif // flagstones
@@ -326,7 +334,7 @@ void main(){
     for(int y=-1;y<2;y++)for(int x=-1;x<2;x++){vec2 k=vec2(x,y),r=k+.2+.6*vec2(h1(i+k),h1(i+k+17.))-f;float l=max(abs(r.x),abs(r.y))*.6+length(r)*.5;if(l<b1){b2=b1;b1=l;id=i+k;}else b2=min(b2,l);}
     float v=h1(id+5.)*.45+.25+.2*d*vn(g*6.);if(b2-b1<.07)v=.05;else if(b2-b1<.15)v+=.22;
     c=rp(vec3(.21,.17,.19),vec3(.45,.36,.34),vec3(.58,.47,.41),vec3(.74,.62,.51),v);
-    if(b2-b1<.08&&vn(g*2.)>.62)c=vec3(.22,.31,.16);
+    if(b2-b1<.08&&vn(g*2.)>.62)c=vec3(.22,.31,.16);if(GM>0.){float so=vn(w.xz*.42+5.)+.30*vn(w.xz*1.7)+.12*(d-.5);if(so>.80)c*=mix(1.,mix(.60,.32,smoothstep(.80,1.,so)),min(1.,GM*1.6));}
    }else{
     float v=vn(w.xz*1.3)*.5+vn(w.xz*7.)*.3+d*.28;if(h1(vec2(px.x,floor(px.y/3.)))>.86)v+=.22;
     c=rp(vec3(.10,.22,.17),vec3(.17,.33,.18),vec3(.27,.41,.21),vec3(.42,.51,.25),v*.95);
@@ -345,7 +353,7 @@ void main(){
     float bm=min(min(q.x,1.15-q.x),min(q.y,1.5-q.y));bool dg=h>.62&&abs((q.x/1.15)-(q.y/1.5))<.07||h<.12&&abs(1.-(q.x/1.15)-(q.y/1.5))<.07;
     bool win=h>.12&&h<.62&&abs(N.x)<.5;vec2 wq=abs(q-vec2(.575,.82));
     if(K<30.5&&(bm<.075||dg&&!win))c=rp(vec3(.12,.07,.07),vec3(.24,.14,.11),vec3(.33,.20,.14),vec3(.44,.28,.18),.35+.4*vn(q*vec2(9.,3.))+.2*d);
-    if(win&&wq.x<.30&&wq.y<.38){if(wq.x>.235||wq.y>.315)c=vec3(.20,.12,.10);else if(abs(wq.x)<.025||abs(q.y-.86)<.025)c=vec3(.16,.09,.08);else{float g2=.75+.25*vn(q*4.+i*3.);c=vec3(.9,.6,.25);em=vec3(1.75,.92,.30)*g2*(h>.24?1.:.12);}}
+    if(win&&wq.x<.30&&wq.y<.38){if(wq.x>.235||wq.y>.315)c=vec3(.20,.12,.10);else if(abs(wq.x)<.025||abs(q.y-.86)<.025)c=vec3(.16,.09,.08);else{float g2=.75+.25*vn(q*4.+i*3.);c=vec3(.9,.6,.25);em=vec3(1.75,.92,.30)*g2*((AH>.5?abs(w.x+4.5)<2.9&&abs(w.z+7.6)<2.6:h>.24+GM*.30)?1.:.12*(1.-GM)*(1.-AH));if(AH>.5&&em.r<.1)c=vec3(.07,.06,.08);}}
     else if(win&&wq.x<.36&&q.y<.44&&q.y>.36)c=vec3(.38,.24,.15);
    }else if(K<24.5){ // roof tiles: 21 clay 22 slate 23 brown 24 moss
     float rw=.30,ro=floor(u.y/rw);float cx=u.x/.36+mod(ro,2.)*.5;vec2 id=vec2(floor(cx),ro),f=vec2(fract(cx),fract(u.y/rw));float v=h1(id+K)*.45+.30+.12*d;
@@ -377,7 +385,7 @@ void main(){
    c=rp(vec3(.20,.17,.20),vec3(.46,.38,.37),vec3(.62,.51,.45),vec3(.76,.65,.54),v);
    if(DK>.5)c*=.70+.5*vn(g*.55+3.);if(DK>.5?vn(g*1.1+8.)+.18*d>.90:vn(g*1.1+8.)+(BG>.5?.22*(d-.5):0.)>(BG>8.5&&BG<9.5?.88:BG>.5?.72:.62))c=(DK>.5?.62:1.)*(BG>.5&&SN>2.5?vec3(1.35,.86,.62):vec3(1.))*rp(vec3(.12,.24,.16),vec3(.2,.36,.18),vec3(.30,.44,.19),vec3(.45,.52,.22),d*.6+.25);
   }else if(K<3.5){float v=.3+.35*h1(vec2(floor(g.x*8.),1.))+.3*vn(vec2(g.x*20.,g.y*2.));c=rp(vec3(.15,.09,.09),vec3(.30,.18,.13),vec3(.42,.26,.16),vec3(.56,.37,.22),v);}
-  else if(K<4.5){c=DK>.5?vec3(.12,.04,.01):vec3(1.,.7,.3);em=vec3(1.9,.85,.22)*(.92+.08*sin(T*9.));}
+  else if(K<4.5){c=DK>.5?vec3(.12,.04,.01):vec3(1.,.7,.3);em=vec3(1.9,.85,.22)*(.92+.08*sin(T*9.));if(AH>.5&&w.z<9.&&!(abs(w.x+2.5)<.8&&w.z<-5.)){c=vec3(.20,.18,.20);em=vec3(0);}}
   else if(K<5.5){c=vec3(.3,.8,.85);float v=.6+.4*sin(g.y*5.+T*1.5+floor(g.x*3.));em=mix(vec3(.25,1.2,1.5),vec3(1.4,2.6,2.7),step(.75,v))*(.8+.2*sin(T*2.));}
   else if(K>6.5&&K<19.){vec2 e=abs(fract(U)-.5);float my=step(U.x,4.),h=h1(floor(U)+3.);vec2 q=g*vec2(1.55,1.55),i=floor(q),f=q-i;
    float v=.34+.22*h1(i)+.2*d*vn(g*6.);if(min(f.x,f.y)<.05)v=.12;
@@ -388,6 +396,9 @@ void main(){
    float r=vn(w.xz*vec2(2.,5.)+vec2(T*.35,T*.2)),q=vn(w.xz*vec2(3.,8.)-vec2(T*.3,0));
    c=mix(vec3(.05,.16,.24),vec3(.12,.34,.40),step(.5,r));if(r*q>.42)c=vec3(.55,.70,.68);
    em=vec3(.7,.42,.2)*step(.70,q)*step(.6,r)*.5;}
+  if(AH>.5&&K>26.5&&K<27.5)c=rp(vec3(.05,.04,.05),vec3(.11,.09,.10),vec3(.17,.14,.14),vec3(.26,.21,.19),.25+.45*vn(g*3.)+.25*d);
+  if(AH>.5&&K>24.5&&K<26.5){float ra=vn(vec2(w.x*1.5+3.,U.y*2.1+w.z*.6))+.22*vn(vec2(w.x*7.,U.y*7.));if(ra>.74)discard;if(ra>.66)c=vec3(.10,.07,.07);else c=mix(c,vec3(dot(c,vec3(.33))),.45);}
+  if(GM>0.&&(K>19.5&&K<27.5||K>28.5&&K<31.5||K<3.5)){float so=vn(vec2(w.x*.55+w.z*.4,w.y*.7+w.z*.25)+9.)+.32*vn(vec2(w.x+w.z,w.y*1.6)*1.9)+.10*(d-.5)+(K>20.5&&K<24.5?.10:0.);c*=mix(1.,mix(.66,.20,smoothstep(.62,.98,so)),smoothstep(.54,.64,so)*min(1.,GM*1.7));if(K>20.5&&K<24.5&&so>.96)c=vec3(.045,.035,.045);}
   if(ot&&SN<.5&&K>.5&&N.y>.3&&K<36.5&&(K<3.5||K>20.5)&&K!=28.&&K!=33.){float sw=vn(w.xz*1.1+w.y)+.3*vn(w.xz*6.);if(K>24.5&&K<26.5?U.y>.72+.62*vn(vec2(floor(U.x*24.)/24.*2.1+K,w.z*.2+1.)):sw>(abs(N.z-.571)<.01?.80:.36))c=rp(vec3(.40,.48,.62),vec3(.56,.64,.76),vec3(.67,.74,.83),vec3(.77,.82,.90),.40+.45*d*vn(g*5.)+.2*vn(w.xz*3.));}
   c*=c;if(K<.5)c*=.92;
  }
@@ -396,7 +407,7 @@ void main(){
  dap=mix(.45,1.,smoothstep(.34,.5,vn(w.xz*.55+w.y*.4+vec2(T*.04,0))));
  float df=max(dot(n,S),0.);if(sp)df=.72;
  // DK 1: a floor under the hill, seen by one torch; 2: a fight down there
- vec3 l=DK>1.5?vec3(.085,.10,.17)*(.7+.35*n.y):DK>.5?vec3(.030,.042,.085)*(.7+.35*n.y):(BG>.5&&TW<.5?AM:vec3(.15,.20,.36))*(.72+.35*n.y)+(BG>.5&&TW<.5?SU:vec3(1.12,.76,.52))*df*s*dap;
+ vec3 l=DK>1.5?vec3(.085,.10,.17)*(.7+.35*n.y):DK>.5?vec3(.030,.042,.085)*(.7+.35*n.y):(BG>.5&&TW<.5?AM:AH>.5?vec3(.20,.21,.28):mix(vec3(.15,.20,.36),vec3(.17,.12,.19),GM))*(.72+.35*n.y)+(BG>.5&&TW<.5?SU:AH>.5?vec3(.62,.56,.54):mix(vec3(1.12,.76,.52),vec3(.66,.33,.22),GM))*df*s*dap;
  for(int i=0;i<12;i++){if(i>=LN)break;vec3 v=LP[i]-(sp?P:w);float d2=dot(v,v);float mk=1.;if(i==0&&DK>.5&&DK<1.5){vec2 q=sp?N.xz:P.xz+N.xz*.12;mk=texture(LM,(q-LS.xy)/LS.z+.5).r;mk=max(mk,sp?.16:.03)*smoothstep(TR,TR*.25,length(LP[0].xz-q));}l+=mk*LC[i]*(sp?(TW>.5?.34:.5):max(dot(n,normalize(v))*.8+.2,0.))/(1.+d2*.75);}
  {float m=max(l.r,max(l.g,l.b)),th=DK>.5?.95:TW>.5?(SN<.5?1.05:1.5):BG>.5&&SN<.5&&abs(BG-5.)>.2?1.25:2.2;if(m>th)l*=(th+(m-th)*(SN<.5&&DK<.5?.28:.42))/m;}
  if(sp&&K<-1.5&&K>-7.)l=mix(l,vec3(3.6,3.4,3.1),.58*clamp(-K-2.,0.,1.));

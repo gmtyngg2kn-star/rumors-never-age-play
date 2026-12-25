@@ -6,6 +6,9 @@ const ART={
 sword:'............kkkk/...........kwwsk/..........kwwsk./.........kwwsk../........kwwsk.../.......kwwsk..../......kwwsk...../.kk..kwwsk....../kyykkwwsk......./.kyyksskk......./..kyykkk......../..kbkyyk......../.kBk.kyyk......./kBk...kk......../kok............./.k..............',
 great:'..........kkkkk./.........kwwwsk./........kwwwsdk./.......kwwwsdk../......kwwwsdk.../.....kwwwsdk..../....kwwwsdk...../.kkkwwwsdk....../kyykwwsdk......./kyyyksdk......../.kyyykk........./..kkyyyk......../.kBkkyyk......../kBk..kk........./kok............./.k..............',
 blank:'............kkkk/...........kwssk/..........kwsdk./.........kwsdk../........kwDdk.../.......kwsdk..../......kwDdk...../.kk..kwsdk....../kddkkwsdk......./.kddksdkk......./..kddkkk......../..kxkddk......../.kxk.kddk......./kxk...kk......../kdk............./.k..............',
+spear:'.............kkk/...........kkwwk/..........kwwwsk/.........kwwwsk./.........kwwsdk./.........kkssk../........krkkk.../.......kbrmk..../......kbkkrk..../.....kbk..k...../....kbk........./...kbk........../..kbk.........../.kbk............/kyk............./.k..............',
+wave:'................/.............kk./..........kkkwsk/.........kwwwwsk/.........kwsdddk/.......kkkwskkk./......kwwwwsk.../..kk..kwsdddk.../.kyykkkwwkkk..../..kyywwwsk....../...kyysddk....../...kbyykk......./.kkBkkyyk......./kybk..kk......../koyk............/.kk.............',
+scar:'..kkkkkkkkkkkk../.kddddddddddddk./.kdDDDDDDDDDDdk./.kdDxxxxxxsxDdk./.kdDxxsxxsxxDdk./.kdDxsxxsxxxDdk./.kdDsxxsxxsxDdk./.kdDxxsxxsxxDdk./.kdDxsxxsxxxDdk./.kdDxxxsxxxxDdk./..kdDxsxxxxDdk../..kdDxxxxxxDdk../...kdDxxxxDdk.../....kdDDDDdk..../.....kddddk...../......kkkk......',
 shield:'................/..kkkkkkkkkkkk../.kssssswwsssssk./.ksBBBByyBBBBsk./.ksBbbbyybbbBsk./.ksBbbbyybbbBsk./.ksyyyyyyyyyysk./.ksBbbbyybbbBsk./.ksBbbbyybbbBsk./..ksBbbyybbBsk../..ksBbbyybbBsk../...ksBbyybBsk.../....ksByyBsk..../.....kssssk...../......kkkk....../................',
 gate:'..kkkkkkkkkkkk../.kddddddddddddk./.kdsswwwwwwssdk./.kdsCCCyyCCCsdk./.kdsCccyyccCsdk./.kdsCccyyccCsdk./.kdsyyyyyyyysdk./.kdsCccyyccCsdk./.kdsCccyyccCsdk./.kdsCccyyccCsdk./..kdsCcyycCsdk../..kdsCcyycCsdk../...kdsCyyCsdk.../....kdsyysdk..../.....kddddk...../......kkkk......',
 bow:'......kkkk....../.....kbbbbkk..../......kkkbbbk.../.......w.kkbbk../........w..kbbk./.........w..kbk./..........w.kbbk/kkkkkkkkkkkkkbbk/sssssssssssskbbk/kkkkkkkkkkkkkbbk/.........w..kbk./........w..kbbk./.......w.kkbbk../......kkkbbbk.../.....kbbbbkk..../......kkkk......',
@@ -41,6 +44,8 @@ const cache={},icon=(k,worn)=>{const id=k+(worn?'-':'');if(cache[id])return cach
 // s: slot w weapon, a armour, t trinket, r keepsake, c used up. j: who can hold it. q: 0 plain 1 rare 2 precious. l: the least dangerous place where it turns up. m: what it does, in percent
 const C={
  s0:{n:'낡은 검',s:'w',j:'sword',q:0,p:20,i:'sword',m:{}},s1:{n:'병사의 검',s:'w',j:'sword',q:0,p:120,l:1,i:'sword',m:{at:8}},s2:{n:'두 손 검',s:'w',j:'sword',q:1,p:260,l:4,i:'great',m:{at:17,hp:-4}},s3:{n:'이름이 지워진 검',s:'w',j:'sword',q:2,p:420,l:5,i:'blank',m:{at:11},x:2,say:'날 안쪽에 긁어낸 글자 자국이 있다.'},
+ // three things no shop has ever had: the lance of Wolf, the shield of Orban, and the sword of somebody who did not grow old
+ s4:{n:'창잡이의 창',s:'w',j:'sword',q:2,p:420,i:'spear',m:{at:17},say:'자루 안쪽에 칼로 새긴 글씨가 있다.'},s5:{n:'물결 칼',s:'w',j:'sword',q:2,p:640,i:'wave',m:{at:20},say:'이백 년 동안 한 사람이 쥐었다고 한다. 여덟 사람이었다.'},g3:{n:'긁힌 방패',s:'w',j:'guard',q:2,p:420,i:'scar',m:{at:9,cut:9},say:'문장이 있던 자리가 칼로 긁혀 있다.'},
  g0:{n:'낡은 검과 방패',s:'w',j:'guard',q:0,p:20,i:'shield',m:{}},g1:{n:'참나무 방패',s:'w',j:'guard',q:0,p:120,l:1,i:'shield',m:{at:5,cut:4}},g2:{n:'성문지기의 방패',s:'w',j:'guard',q:1,p:270,l:4,i:'gate',m:{at:9,cut:8}},
  b0:{n:'낡은 활',s:'w',j:'bow',q:0,p:20,i:'bow',m:{}},b1:{n:'물푸레 활',s:'w',j:'bow',q:0,p:120,l:1,i:'bow',m:{at:8}},b2:{n:'사냥꾼의 장궁',s:'w',j:'bow',q:1,p:260,l:4,i:'long',m:{at:13,first:40}},
  m0:{n:'낡은 지팡이',s:'w',j:'mage',q:0,p:20,i:'staff',m:{}},m1:{n:'서리나무 지팡이',s:'w',j:'mage',q:0,p:130,l:1,i:'staff',m:{at:7,ult:8}},m2:{n:'별을 본 지팡이',s:'w',j:'mage',q:1,p:280,l:4,i:'star',m:{at:13,ult:16}},
@@ -56,7 +61,7 @@ const VS={dead:'망자',bandit:'도적',lord:'영주군'};
 // ---- renown. Years count, blood counts, and a dead owner counts most of all
 const LVL=[52,105,180],BON=[0,3,6,10];
 const years=i=>i.h.reduce((t,o)=>t+o.mo,0)/12,kills=i=>Object.values(i.kl).reduce((a,b)=>a+b,0);
-const score=i=>C[i.k].s==='w'||C[i.k].s==='a'?(C[i.k].s==='a'?.62:1)*((C[i.k].x||1)*(kills(i)*1.4+(i.dn||0)*4+(i.sv||0)*.6)+years(i)*.9+Math.max(0,i.h.length-1)*6+(i.gv||0)*9):0;
+const score=i=>C[i.k].s==='w'||C[i.k].s==='a'?(C[i.k].s==='a'?.62:1)*((C[i.k].x||1)*(kills(i)*1.4+(i.dn||0)*4+(i.sv||0)*.6)+years(i)*.9+Math.max(0,i.h.length-1)*6+(i.gv||0)*9+(i.kn||0)*40):0;
 // how close it is to a name, or to the next height of it, 0 to 1
 const near=i=>{const l=i.lv||0;return l>2||!score(i)?null:Math.min(1,(score(i)-(l?LVL[l-1]:0))/(LVL[l]-(l?LVL[l-1]:0)))};
 const due=i=>{const l=i.lv||0;return l<3&&score(i)>=LVL[l]};
@@ -71,6 +76,7 @@ const name=i=>i.nick||(i.k==='rl'?`${i.from}의 유품`:C[i.k].n)+(i.up?` +${i.u
 const tale=i=>{const c=C[i.k],L=[];if(i.k==='rl')return[`${J(i.from,'이')} 남긴 것이다.${i.how?` ${i.how}`:''}`];if(c.say)L.push(c.say);if(c.s==='c'||c.s==='t'&&!i.h.length)return L;
  const O=i.h.filter(o=>o.mo>=6);if(O.length)L.push(O.slice(-4).map((o,x,a)=>`${J(o.n,x===a.length-1?'이':'이')} ${Math.max(1,Math.round(o.mo/12))}년`).join(', ')+(c.s==='a'?'을 입었다.':c.s==='t'?'을 지녔다.':'을 썼다.'));
  const K=Object.entries(i.kl).filter(x=>x[1]);if(K.length)L.push(K.map(([k,v])=>`${VS[k]} ${v}`).join(', ')+'을 쓰러뜨렸다.'.replace(/^을/,/[1360]$/.test(K.at(-1)[1])||/[78]$/.test(K.at(-1)[1])?'을':'를'));
+ if(i.kn)L.push('늙지 않는 기사의 투구를 쳐 냈다.');
  const A=Object.entries(i.at||{}).sort((a,b)=>b[1]-a[1])[0];if(A&&A[1]>=3)L.push(`${J(A[0],'은')} 이제 눈을 감고도 걷는다.`);
  if(i.dn)L.push(`주인이 ${i.dn}번 쓰러졌고, 매번 함께 일어났다.`);if(i.gv)L.push(`주인을 ${i.gv}번 잃었다.`);if(i.sv>=5)L.push(`아이 앞을 ${i.sv}번 막아섰다.`);
  if(i.lv)L.push({kid:'사람들은 이것이 아이 울음에 먼저 움직인다고 한다.',cut:'사람들은 이것을 지닌 자는 쉽게 죽지 않는다고 한다.',vdead:'사람들은 이것이 밤에 운다고 한다.',vbandit:'산적들은 이 이름을 들으면 길을 바꾼다고 한다.',vlord:'영주의 병사들은 이 이야기를 하지 말라는 명을 받았다.',ult:'사람들은 이것이 스스로 때를 고른다고 한다.',first:'사람들은 이것이 주인보다 먼저 움직인다고 한다.',ally:'사람들은 이것이 혼자 있으면 무뎌진다고 한다.'}[i.tr]||'');

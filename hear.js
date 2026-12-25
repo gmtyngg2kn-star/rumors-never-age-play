@@ -1,7 +1,7 @@
 // What the game would sound like. This looks at the game several times a second, tells sound.js where we are, and gives a voice to what has just changed:
 // coins, wounds, doors, footsteps, a name on a stone. Nothing in the game waits for it, and nothing breaks if it is gone. The fights speak for themselves (battle.js).
 {const X=window.SND,B=document.body,ui=document.getElementById('ui'),ov=document.getElementById('ov'),cl=(v,a,b)=>v<a?a:v>b?b:v,R=Math.random,S=()=>window.LIFE&&LIFE.S&&LIFE.S(),play=(k,o)=>X.play(k,o),jing=(k,o)=>X.jing(k,o);
-const TOWNS=['home','port','farm','north','castle'],LEAD=['dulc','reco','lute','reed'];
+const GRIM=/^(늙지 않는 기사|이야기할 사람|투구|투구 아래|여덟 번째 이름)$/,TOWNS=['home','port','farm','north','castle'],LEAD=['dulc','reco','lute','reed'];
 let was={},key='',mourn=0,seenH='',doorAt='',fired=0;
 const h1=()=>{const h=ui.querySelector('h1');return h?h.firstChild&&h.firstChild.nodeType===3?h.firstChild.data.trim():h.textContent.trim():''};
 // ---- the air of the streets, by town and by season
@@ -12,24 +12,26 @@ const wild=(s,k=1)=>{const sn=Math.floor(s.m%12/3),p=window.MAP&&MAP.pos?MAP.pos
 const fieldNow=()=>window.FIELDS&&!(BATTLE.dark>0)?FIELDS[BATTLE.field||0]:null;
 const where=()=>{const s=S(),t=h1(),page=ui.firstElementChild&&!!ui.querySelector('.pg');
  if(B.classList.contains('title'))return{tune:'title',air:air('home',3,.5),room:.1};
- if(window.BATTLE&&BATTLE.phase!=='idle'){const p=BATTLE.phase,c=s&&s.cur||{},dk=BATTLE.dark>0,f=fieldNow(),A=dk?{deep:.4}:f?f.air(f.snow?0:BATTLE.season??2):{wind:.22},rm=dk?.34:f&&f.room||.1,big=c.boss||c.nem||(c.foes||[]).includes('boss');
-  return p==='set'?{tune:'ready',air:A,room:rm}:p==='fight'?{tune:big?'boss':'fight',heat:BATTLE.peril<.4?1.5:1,air:A,room:dk?.30:rm,wait:.08,in:.15,cut:.5}:{tune:null,air:A,room:rm,cut:.4}}
+ if(window.BATTLE&&BATTLE.phase!=='idle'){const p=BATTLE.phase,c=s&&s.cur||{},dk=BATTLE.dark>0,f=fieldNow(),A=dk?{deep:.4}:f?f.air(f.snow?0:BATTLE.season??2):{wind:.22},rm=dk?.34:f&&f.room||.1,big=c.boss||c.nem||(c.foes||[]).includes('boss'),kn=c.knight;
+  return p==='set'?{tune:'ready',air:A,room:rm}:p==='fight'?{tune:kn?'knight':big?'boss':'fight',heat:BATTLE.peril<.4?1.5:1,air:A,room:dk?.30:rm,wait:.08,in:.15,cut:.5}:{tune:null,air:A,room:rm,cut:.4}}
  if(!s)return{tune:'title',air:air('home',3,.5),room:.1};
  if(s.over)return{tune:'end',air:{wind:.14},room:.12};
  if(ui.querySelector('.story'))return{tune:'story',air:{wind:.5},room:.2,in:.4};
  if(s.ruin){const a=s.ruin,l=a.dark?0:cl(a.light/100,0,1);return{tune:'ruin',floor:a.dark?a.dark.f:a.f,light:Math.round(l*20)/20,air:{deep:.55,fire:l>0?Math.round((.18+.26*l)*50)/50:0},room:.42,cut:1.6}}
  const sn=Math.floor(s.m%12/3);
+ if(GRIM.test(t)||TOWN.grim>.8&&ui.querySelector('.card'))return{tune:t==='투구'||t==='투구 아래'||t==='여덟 번째 이름'?'end':'ready',air:{fire:.5,wind:.3},room:.16,cut:1.2};
  if(mourn&&page)return{tune:'grief',air:{wind:.3},room:.14};
  if(s.map){if(t==='야영'||fired&&page)return{tune:'camp',air:{fire:.5,...(sn===0?{wind:.3}:sn===3?{wind:.15,night:.1}:{night:.32})},room:.06};
   return{tune:'map',lead:LEAD[sn],slow:sn===0?1.14:1,level:page?.75:1,air:wild(s),room:.05}}
  const c=TOWNS.includes(s.loc)?s.loc:'home',tn=c==='north'?0:sn,at=page?s.at:'';
+ if(TOWN.grim>0&&!s.map&&at!=='inn')return{tune:'grief',level:.7,air:{wind:.42,fire:.22},room:.12};   // nobody plays in a town that has shut its gates
  if(at==='inn')return{tune:'inn',air:{inn:.5,fire:.34},room:.12};
  if(at==='castle')return{tune:'castle',level:.85,air:{fire:.22,wind:.14},room:.3};
  if(at==='guild')return{tune:c,muffled:1,level:.8,air:{inn:.26,fire:.16},room:.12};if(at==='smith')return{tune:c,muffled:1,level:.7,air:{fire:.62},room:.12};if(at==='heal')return{tune:c,muffled:1,level:.75,air:{fire:.3},room:.08};
  if(at==='market')return{tune:c,level:.85,air:{...air(c,tn,.7),inn:.24},room:.06};
  const p=TOWN.walking?TOWN.pos():[0,4],w=Math.round(cl(1-Math.hypot(p[0],p[1]-1.2)/7,0,1)*10)/10;return{tune:c,level:page?.8:1,air:{...air(c,tn),water:tn===0||c!=='home'?0:Math.round(34*w)/100},room:.08}};
 // ---- what a page is about, by its heading
-const SAY=[[/^(짧은 비명|같은 편의 피|빈 등|칼을 든 아이|새벽의 결투|천장|탄내|뒷문으로|봉인된 상자)$/,'sting',.6],[/그릇을 들자|등 뒤에서|당신의 차례/,'j:dark'],[/^야영$/,'camp'],[/^(눈보라|봄비|장대비|찬비|그친 뒤)$/,'gust'],[/^푸른 눈$/,'growl',.7],[/^밤에 걷는 것들$/,'rattle'],[/^(길을 막은 자들|뒤를 밟던 자들|영주의 순찰대|가짜 단장|아는 얼굴들)$/,'blade',.7],[/^선돌$|목소리가 나는 제단/,'altar',.7],
+const SAY=[[/^늙지 않는 기사$/,'toll',1.1],[/^(같은 얼굴|이야기할 사람|여덟 번째 이름)$/,'j:dark'],[/의 연기$/,'toll',.7],[/^투구가 떨어졌다$/,'gate',.8],[/^투구 아래$/,'altar',.7],[/^깨지는 소리$/,'hammer',1.2],[/^여섯 개의 돌관$/,'grind',.8],[/^(세 번째 잔|창을 내려놓은 볼프|활을 걸어 둔 이졸데|이름을 지운 오르반)$/,'drink',.8],[/^어제 떠난 사람$/,'door',.6],[/의 재$/,'gust'],[/^돌아선 길$/,'toll',.6],[/^(짧은 비명|같은 편의 피|빈 등|칼을 든 아이|새벽의 결투|천장|탄내|뒷문으로|봉인된 상자)$/,'sting',.6],[/그릇을 들자|등 뒤에서|당신의 차례/,'j:dark'],[/^야영$/,'camp'],[/^(눈보라|봄비|장대비|찬비|그친 뒤)$/,'gust'],[/^푸른 눈$/,'growl',.7],[/^밤에 걷는 것들$/,'rattle'],[/^(길을 막은 자들|뒤를 밟던 자들|영주의 순찰대|가짜 단장|아는 얼굴들)$/,'blade',.7],[/^선돌$|목소리가 나는 제단/,'altar',.7],
  [/^돌문 너머$/,'grind'],[/^고대 문자$/,'letters'],[/^제단$/,'altar',.8],[/^불이 커진다$/,'ignite'],[/^빛이 꺼졌다$/,'snuff'],[/^어둠 속, 지하/,'crawl'],[/^(먼지투성이|안에서 본 것|주머니 가득|빈 틈)$/,'crawl',.8],[/^갇힌 사람$/,'rattle',.8],[/^(신발 밑창|길 안내|빈 자리)$|하오\.”$/,'cage'],[/^계단까지 달렸다$/,'descend'],[/^(햇빛|손끝의 빛)$/,'j:bond'],[/^왕이 앉는다$/,'j:dark'],[/^초 한 자루$/,'j:bond'],
  [/감기|앓는다$|마른기침|상한 고기|덧난 상처/,'cough'],[/첫마디|버려진 아이|길 위의 아이/,'baby'],[/부러진 의자|주먹다짐|돌 조각/,'fall'],[/^상자 속$|풀숲 아래|남겨진 것|길이 없는 곳/,'chest',.8],[/노름빚|^내기$/,'coin'],[/편지|소식/,'page'],[/문설주의 금|이름을 적을 곳|은퇴/,'quill'],[/떠난다$|독립|떠날 채비/,'door',.7],[/기울어진 수레|빈 수레|가벼워진 수레/,'gate',.7],[/^길이 열렸다$/,'purse'],[/새로운 인생/,'page']];
 const heading=(t)=>{const s=S();for(const[r,k,v]of SAY)if(r.test(t)){k.startsWith('j:')?jing(k.slice(2)):play(k,{v:v||1,at:.05});return 1}return 0};
@@ -73,7 +75,7 @@ let t0=0;const beat=()=>{if(!X.ctx&&!window.HEARALL)return;const t=performance.n
  const w=where(),k=JSON.stringify(w);if(k!==key){key=k;X.at(w)}}catch(e){if(!window.HEARD){window.HEARD=e;console.warn('hear',e&&e.stack)}}};
 if(X){setInterval(beat,130);const step=()=>{if(X.on){try{feet()}catch(e){}}requestAnimationFrame(step)};requestAnimationFrame(step)}
 // ---- for the copy that is for trying things out: every tune and every noise by its name
-const TN={title:'첫 화면',story:'여는 이야기',home:'회색문',port:'소금항',farm:'갈밭',north:'하얀 종',castle:'왕의 언덕, 영주성',inn:'여관',map:'길 위',camp:'야영',ready:'전투 준비',fight:'전투',boss:'우두머리',ruin:'유적',ruin5:'유적 바닥층',grief:'누군가 죽은 뒤',end:'일대기'},JN={win:'승리',lose:'패배',relic:'이름난 장비',child:'아이가 온다',city:'새 도시',up:'레벨 오름',bond:'동료가 는다',dark:'불길한 일'},
+const TN={title:'첫 화면',story:'여는 이야기',home:'회색문',port:'소금항',farm:'갈밭',north:'하얀 종',castle:'왕의 언덕, 영주성',inn:'여관',map:'길 위',camp:'야영',ready:'전투 준비',fight:'전투',boss:'우두머리',knight:'늙지 않는 기사',ruin:'유적',ruin5:'유적 바닥층',grief:'누군가 죽은 뒤',end:'일대기'},JN={win:'승리',lose:'패배',relic:'이름난 장비',child:'아이가 온다',city:'새 도시',up:'레벨 오름',bond:'동료가 는다',dark:'불길한 일'},
  FN={'화면':{tap:'누르기',ok:'결정',back:'돌아가기',page:'책장',coin:'금화',purse:'금화 여러 닢',gear:'장비',drink:'마시기',quill:'글쓰기'},'걷기와 문':{stone:'돌길',grass:'풀길',snow:'눈길',door:'문',gate:'큰 문',hammer:'대장간 망치'},'유적':{ignite:'횃불 켜기',snuff:'횃불 꺼짐',chest:'상자',grind:'돌문',crawl:'좁은 틈',letters:'고대 문자',altar:'제단',cage:'철창',descend:'계단',drip:'물방울',growl:'으르렁',king:'왕이 깨어난다'},'전투':{blade:'칼 뽑기',swing:'휘두르기',cut:'베기',heavy:'무거운 타격',block:'막기',miss:'피하기',bow:'활',arrow:'화살 꽂힘',cast:'주문',frost:'서리',whirl:'회전 베기',guard:'철벽',shade:'그림자 베기',quake:'대지 강타',fall:'쓰러짐',bones:'망자가 무너짐',caw:'까마귀',flap:'날갯짓'},'사건':{toll:'부고',sting:'놀람',gust:'바람',camp:'모닥불',cough:'기침',baby:'아기'}},
  AN={town:'거리',water:'분수',wind:'바람',field:'들판',night:'풀벌레',sea:'바다',fire:'불',deep:'지하',inn:'여관 안'};let listening=0,cur='';
 window.LISTEN=(page,btn,back)=>{listening=1;const g=(h,o,p)=>`<h2>${h}</h2><div class="g2">${Object.entries(o).map(([k,n])=>`<button data-a="${p}:${k}" aria-pressed="false">${n}</button>`).join('')}</div>`,on=(p,k)=>document.querySelectorAll('#lsn [data-a]').forEach(b=>{const q=b.dataset.a.split(':');if(q[0]!=='f')b.setAttribute('aria-pressed',q[0]===p&&q[1]===k)});

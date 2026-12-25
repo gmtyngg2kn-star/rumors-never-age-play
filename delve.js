@@ -40,7 +40,7 @@ const burn=m=>{const a=A();a.light-=m*BURN*(G.FAM.has('ruin')?.86:1);since+=m;bu
  if(a.light<30&&since>20&&stalks<2){since=0;if(RUIN.stalk(ri(1,2)+(a.f>2),900+(a.stk||0))){a.stk=(a.stk||0)+1;stalks++;RUIN.say('불빛이 떨린다. 어둠 속에서 무언가 따라온다.',1)}}};
 const swap=auto=>{const a=A();if(!a.sp)return;a.sp--;a.light=100;warned=0;need0=cost();tick();RUIN.say(auto?`횃불이 다 탔다. 새것에 불을 옮겼다. 여분 ${a.sp}개.`:`새 횃불에 불을 붙였다. 여분 ${a.sp}개.`);save()};
 const men=()=>crew().map(p=>({look:look(p),g:G.gi(p),s:G.size(p)}));
-const walk=how=>{const s=S(),a=A(),F=floor(),b=babeOf(),P=crew(),stay=how===undefined&&RUIN.floor===F&&a.live===RUIN.key;if(!a.live||!stay){a.live=RUIN.key=ri(1,1e9)}
+const walk=how=>{if(A().f===LAST&&!A().dark){const g=G.KNT.graves();if(g)return g(()=>walk(how))}const s=S(),a=A(),F=floor(),b=babeOf(),P=crew(),stay=how===undefined&&RUIN.floor===F&&a.live===RUIN.key;if(!a.live||!stay){a.live=RUIN.key=ri(1,1e9)}
  const K=F.feats.find(q=>q.k==='K'),pr=K&&!a.open[K.id]?captive(K):null;const c=cap();
  // the picture of each foe is that of the one who will step up in the fight, in the same order
  const JB=['sword','bow','guard','sword','bow'],PL=[[0,2576],[1872,2576],...[1,2,3,4,5,6,7,8].map(i=>i+1).map(i=>[3744+(i/5|0)*1008,i%5*576])],all=[],who={dead:[],bandit:[]},add=(l,q)=>{const n=all.length,o=PL[n];if(!o)return;all.push([n<2?'w'+(7+n):'n'+n,{cast:l},o]);return[l,o]},turn=k=>{const c={};return j=>CASTS.foe(k,j,c[j]=(c[j]??0)+1)};
