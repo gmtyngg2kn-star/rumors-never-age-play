@@ -27,16 +27,16 @@ const COME=[
  [3,'카일','마지막은 카일이다. 스물다섯. 모두 그가 가장 먼저 떠난 줄 알았다. 발렌이 그를 오래 본다.','금고에 뭐가 남았나 보러 왔지.','도적. 빠르고 매섭지만 제멋대로다']];
 let run=0;
 const foot=(n,last)=>btn('skip','건너뛰기')+btn('next',last||'계속','','go');
-const start=()=>{const me=++run,S=G.S,end=()=>{run++;hub()};G.offers();G.stage();TOWN.season=0;TOWN.pose(true);
- // ---- the writing goes up by itself; a finger may pull it either way, and it goes on when let go
- const story=()=>{page(`<h1 class="sr">시작하기 전</h1><div class="story">${STORY().map(t=>t[0]==='<'?t:`<p${t[0]==='q'?' class="q"':''}>${t.slice(1)}</p>`).join('')}</div>`,{skip:end,next:()=>alone()},{bare:'lore',foot:foot(0,'다음')});
+// ---- the writing goes up by itself; a finger may pull it either way, and it goes on when let go
+const play=(L,done,skip,h='시작하기 전')=>{const me=++run;page(`<h1 class="sr">${h}</h1><div class="story">${L.map(t=>t[0]==='<'?t:`<p${t[0]==='q'?' class="q"':''}>${t.slice(1)}</p>`).join('')}</div>`,{skip:()=>{run++;skip()},next:()=>{if(me===run)done()}},{bare:'lore',foot:foot(0,'다음')});
   if(matchMedia('(prefers-reduced-motion:reduce)').matches){ui.querySelector('.story').style.paddingTop='12vh';return}
   let y=0,t0=0,rest=0,hold=false;const box=ui.querySelector('.story'),touch=()=>{hold=true},off=()=>{hold=false;rest=900},live=()=>me===run&&box.isConnected;box.addEventListener('pointerdown',touch);for(const e of['pointerup','pointercancel'])addEventListener(e,()=>live()&&off(),{passive:true});ui.addEventListener('wheel',()=>{if(live())rest=900},{passive:true});
   const roll=t=>{if(!live())return;const dt=t0?Math.min(60,t-t0):0;t0=t;if(document.body.classList.contains('over')||document.hidden){requestAnimationFrame(roll);return}if(Math.abs(ui.scrollTop-Math.min(y,ui.scrollHeight-ui.clientHeight))>3)rest=Math.max(rest,350);   // still gliding from the last pull
-   if(hold||rest>0){rest-=dt;y=ui.scrollTop}else{y+=dt*.036;ui.scrollTop=y;if(y>ui.scrollHeight-ui.clientHeight+44)return alone()}requestAnimationFrame(roll)};requestAnimationFrame(roll)};
+   if(hold||rest>0){rest-=dt;y=ui.scrollTop}else{y+=dt*.036;ui.scrollTop=y;if(y>ui.scrollHeight-ui.clientHeight+44)return done()}requestAnimationFrame(roll)};requestAnimationFrame(roll)};
+const start=()=>{const me=run+1,S=G.S,end=()=>{run++;hub()};G.offers();G.stage();TOWN.season=0;TOWN.pose(true);
  const card=(h,sub,ps,o)=>page(`<div class="card in1"><h1>${h}${sub?`<small>${sub}</small>`:''}</h1>${ps.join('')}</div>`,{skip:end,next:o.next},{ev:1,bare:'evb bare',foot:foot(0,o.last)});
  const alone=()=>{if(me!==run)return;TOWN.season=1;TOWN.look(null,.66);card('광장','',['<p>당신은 약속한 시간보다 일찍 나왔다.</p>','<p>남은 사람은 광장으로 오라고 했다. 아무도 오지 않을지도 모른다.</p>'],{next:()=>one(0)})};
  const one=n=>{if(me!==run)return;const c=COME[n];TOWN.come(c[0]);TOWN.look(c[0],.60);card(c[1],c[4],[`<p>${c[2]}</p>`,`<p class="sy">“${c[3]}”</p>`],{next:()=>n+1<COME.length?one(n+1):all()})};
  const all=()=>{if(me!==run)return;TOWN.look(null,.74);card('다섯 사람','',['<p>넷과 아이 하나. 다섯 사람이 당신을 본다.</p>',`<p class="sy">“그래서, 이제 뭘 합니까. ${esc(S.name)} 단장.”</p>`,'<p>단장이라는 말은 아직 남의 이름 같다. 금고에는 금화 260이 있고, 의뢰소는 문을 열었다.</p>'],{next:end,last:'용병단을 이끈다'})};
- story()};
-return{start}};
+ play(STORY(),()=>alone(),end)};
+return{start,play}};

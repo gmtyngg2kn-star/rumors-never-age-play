@@ -9,7 +9,7 @@ const REL=[[['금 간 은잔','cup',9],['녹청 낀 방울','bell',10],['짧은 
 const relic=(f,k=1)=>{const L=REL[cl(f,1,5)-1],i=ri(0,L.length-1);return{t:cl(f,1,5)-1,i,v:Math.round(L[i][2]*k*(.88+R()*.26))}},rn=r=>REL[r.t][r.i][0],ri1=r=>icon(REL[r.t][r.i][1]);
 // ---- the floor one is on, and the sums of light
 let FL=null,fk='';const floor=(f=A().f)=>{const a=A(),k=a.seed+':'+f;if(k!==fk){FL=DIG(a.seed,f,LAST);fk=k}return FL},peek=f=>{const a=A();const x=DIG(a.seed,f,LAST);return x};
-const total=()=>A().light+A().sp*100,cost=()=>{const a=A(),F=floor();let l;if(RUIN.floor===F){const c=RUIN.cells(RUIN.pos(),[RUIN.px(F.start[0]),RUIN.pz(F.start[1])]);l=c?c.length-1:F.len}else l=0;return(l+(a.up||0))*1.3*BURN};
+const total=()=>A().light+A().sp*100,cost=()=>{const a=A(),F=floor();let l;if(RUIN.floor===F){const c=RUIN.cells(RUIN.pos(),[RUIN.px(F.start[0]),RUIN.pz(F.start[1])]);l=c?c.length-1:F.len}else l=0;return(l+(a.up||0))*1.3*BURN*(G.FAM.has('ruin')?.86:1)};
 const nj=(n,p)=>n+('2459'.includes(String(n).slice(-1))?{을:'를',이:'가',은:'는'}[p]:p);
 const used=()=>A().sp+A().load.length,room=()=>SLOT-used(),worth=()=>A().load.reduce((t,r)=>t+r.v,0)+A().gold;
 // everyone has seen the map by then
@@ -32,7 +32,7 @@ const pause=()=>{const a=A();if(!a||RUIN.floor!==FL)return;a.pos=RUIN.pos().map(
 let need0=0,nt=0,since=0,burnt=0,calm=0,stalks=0,warned=0;
 const bar=()=>{const a=A(),n=need0-a.sp*100,L=Math.ceil(a.light),low=total()<need0;return`<div>지하 ${a.f}층</div><div class="fl${low||L<30?' low':''}" aria-label="횃불 ${L}, 돌아가는 데 ${Math.ceil(need0)}"><img alt="" src="${icon('flame')}"><i><b style="width:${L}%"></b>${n>0?`<u style="left:${Math.min(100,n)}%"></u>`:''}</i><em>${L}</em></div><div class="${a.sp?'':'no'}">여분 ${a.sp}</div><div>짐 ${used()}/${SLOT}</div>`};
 const tick=()=>{RUIN.bar(bar());const a=A();RUIN.swap(a.sp>0&&a.light<=55)};
-const burn=m=>{const a=A();a.light-=m*BURN;since+=m;burnt+=m;nt-=m;if(nt<=0){nt=.8;need0=cost();tick()}
+const burn=m=>{const a=A();a.light-=m*BURN*(G.FAM.has('ruin')?.86:1);since+=m;burnt+=m;nt-=m;if(nt<=0){nt=.8;need0=cost();tick()}
  if(a.light<=0){if(a.sp>0){swap(1)}else{a.light=0;pause();return out()}}
  if(burnt>8){burnt=0;pause();save()}
  if(!warned&&total()<need0+4){warned=1;RUIN.say('돌아갈 빛이 모자라기 시작했다. 지금 돌아서도 빠듯하다.',1)}else if(warned&&total()>need0+20)warned=0;
@@ -111,11 +111,11 @@ const cage=q=>{const a=A(),p=captive(q),bad=p.evil>=55;tell('갇힌 사람',[`�
 // ---- down, or back
 const omen=F=>{const h=k=>F.feats.some(q=>q.k===k),w=most('int')[0],n=F.foes.reduce((t,f)=>t+f.n,0);return F.f===LAST?`${J(w.n,'이')} 귀를 기울인다. “아래에 큰 것이 자고 있습니다. 숨소리가 납니다.”`:h('K')?`${J(w.n,'이')} 손을 든다. “방금, 사람 목소리였습니다.”`:h('A')?'계단 아래에서 비린 냄새가 올라온다. 피는 아니기를 바란다.':F.foes.some(f=>f.k==='bandit')?'아래쪽 벽에 불빛이 스쳤다. 우리 것이 아니다.':n>9?`${J(w.n,'이')} 발소리를 센다. 다 세지 못하고 그만둔다.`:any(['계단 아래에서 찬 바람이 올라온다. 횃불이 한쪽으로 눕는다.','아래는 조용하다. 너무 조용하다.'])};
 const haul=()=>{const a=A();return`${a.load.length?`보물 ${a.load.length}개`:'보물 없음'}${a.gold?`, 금화 ${a.gold}`:''}${a.load.length?` · 모두 ${worth()}쯤`:''}`};
-const stairs=()=>{const a=A(),F=floor(),N=peek(a.f+1),now=Math.ceil(cost()),then=Math.ceil((a.up+F.len+N.len)*1.3*BURN),t=Math.floor(total()),c=n=>t>=n?'gl':'hurt';
- tell('더 깊은 곳',[omen(N),`<span class="sm">남은 빛 <b class="${c(now)}">${t}</b>${a.sp?` (횃불 ${Math.floor(a.light)} + 여분 ${a.sp}개)`:''}<br>여기서 돌아가는 데 <b>${now}</b><br>다음 층 끝까지 다녀오는 데 <b class="${c(then+Math.ceil(N.len*1.3*BURN))}">${then+Math.ceil(N.len*1.3*BURN)}</b></span>`],btn('d','더 내려간다',`지하 ${a.f+1}층 · ${G.risk(LV[a.f+1])}. 보물도 적도 커진다`,'go')+btn('b','여기서 돌아간다',`지금까지 얻은 것: ${haul()}`)+btn('n','이 층을 더 살핀다'),
+const stairs=()=>{const a=A(),F=floor(),N=peek(a.f+1),now=Math.ceil(cost()),then=Math.ceil((a.up+F.len+N.len)*1.3*BURN*(G.FAM.has('ruin')?.86:1)),t=Math.floor(total()),c=n=>t>=n?'gl':'hurt';
+ tell('더 깊은 곳',[omen(N),`<span class="sm">남은 빛 <b class="${c(now)}">${t}</b>${a.sp?` (횃불 ${Math.floor(a.light)} + 여분 ${a.sp}개)`:''}<br>여기서 돌아가는 데 <b>${now}</b><br>다음 층 끝까지 다녀오는 데 <b class="${c(then+Math.ceil(N.len*1.3*BURN*(G.FAM.has('ruin')?.86:1)))}">${then+Math.ceil(N.len*1.3*BURN*(G.FAM.has('ruin')?.86:1))}</b></span>`],btn('d','더 내려간다',`지하 ${a.f+1}층 · ${G.risk(LV[a.f+1])}. 보물도 적도 커진다`,'go')+btn('b','여기서 돌아간다',`지금까지 얻은 것: ${haul()}`)+btn('n','이 층을 더 살핀다'),
  {d:()=>{a.up+=F.len;a.f++;Object.assign(a,{open:{},gone:{},bones:[],seen:'',pos:null,pris:null,box:null,shame:0});const r=S().ruins;if(a.f>r.best){r.best=a.f;a.deep=a.f;if(a.f>=3)note(a.f===LAST?`${PLACE}의 가장 낮은 방까지 내려갔다.`:`${PLACE} 지하 ${a.f}층까지 내려갔다.`,a.f===LAST?9:4)}save(1);walk('새')},b:()=>back(),n:hub})};
 // how far up the light lasts: the floor on which it goes out, or 0
-const dies=()=>{const a=A();let t=total();const here=cost()-(a.up*1.3*BURN);t-=here;if(t<0)return a.f;for(let f=a.f-1;f>0;f--){t-=peek(f).len*1.3*BURN;if(t<0)return f}return 0};
+const dies=()=>{const a=A();let t=total();const here=cost()-(a.up*1.3*BURN*(G.FAM.has('ruin')?.86:1));t-=here;if(t<0)return a.f;for(let f=a.f-1;f>0;f--){t-=peek(f).len*1.3*BURN*(G.FAM.has('ruin')?.86:1);if(t<0)return f}return 0};
 const back=()=>{pause();const a=A(),n=Math.ceil(cost()),t=Math.floor(total()),d=dies();
  tell('돌아간다',[a.f===1&&n<4?'등 뒤로 바깥의 빛이 희미하게 내려온다.':`왔던 길을 되짚어 올라간다. 표시해 둔 숯 자국이 아직 남아 있다.`,`<span class="sm">남은 빛 <b class="${d?'hurt':'gl'}">${t}</b> · 입구까지 <b>${n}</b></span>`,...(d?[`<span class="hurt">빛이 모자란다. 지하 ${d}층에서 횃불이 꺼진다.</span> 거기서부터는 벽을 짚고 나가야 한다.`]:[])],btn('y',d?'그래도 올라간다':'밖으로 나간다',haul(),'go')+btn('n','더 둘러본다'),
  {n:hub,y:()=>{if(!d)return leaveIt();a.light=0;a.sp=0;blind(d)}})};

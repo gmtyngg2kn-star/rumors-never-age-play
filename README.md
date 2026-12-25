@@ -2,6 +2,6 @@
 
 플레이: https://gmtyngg2kn-star.github.io/rumors-never-age-play/
 
-지금 버전: v0.18
+지금 버전: v0.19
 
 기록은 플레이하는 브라우저에만 저장됩니다.

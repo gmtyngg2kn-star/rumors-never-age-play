@@ -37,7 +37,7 @@ const SCENES={battle:{pit:75*Math.PI/180,up:false,get zoom(){return SCB.zoom},ty
  map:{cam:()=>[0,0],step:dt=>MAP.step(dt)}};
 let SC=SCENES.town,NAME='town';
 // ---- sprites: [x,y,z, sheet x,y,w,h, foot px, world scale, flip, mat]
-const SW=5760,SH=3152;   // more than an iPhone lets one canvas hold: only the painted corner goes through a canvas
+const SW=6768,SH=3152;   // more than an iPhone lets one canvas hold: only the painted corner goes through a canvas
 // pictures lie toward the camera on the battlefield; between houses they stand upright and are stretched so that they look the same height
 const spr=(o,x,y,z,sx,sy,sw,sh,ft,ppu,fl,m,ax=1,az=0,sc=SC)=>{const w=sw/ppu/2,sd=ax!==1,cy=sd?1:sc.up?1/Math.cos(sc.pit):Math.cos(sc.pit),cz=sd||sc.up?0:Math.sin(sc.pit),h0=-ft/ppu,h1=(sh-ft)/ppu,b=y+h0*cy,t=y+h1*cy,zb=z-h0*cz,zt=z-h1*cz;let u0=sx/SW,u1=(sx+sw)/SW;if(fl)[u0,u1]=[u1,u0];const v0=(sy+sh)/SH,v1=sy/SH;
  quad([x-w*ax,b,zb-w*az],[x+w*ax,b,zb+w*az],[x+w*ax,t,zt+w*az],[x-w*ax,t,zt-w*az],[x,y,z],m,[[u0,v0],[u1,v0],[u1,v1],[u0,v1]],o)};
@@ -85,7 +85,7 @@ const step=dt=>{T+=dt;shake*=Math.pow(.001,dt);shake=Math.max(shake,window.SHK||
  if(!window.HOLD)SC.step(dt)};
 const eyeOf=(S,cam,as,sx=0)=>{const dist=30,ty=S.zoom*Math.max(.215,.198/as),tg=[cam[0]+sx,S.ty(as),cam[1]-.4],eye=[tg[0],tg[1]+Math.sin(S.pit)*dist,tg[2]+Math.cos(S.pit)*dist];return{eye,tg,ty,as,m:mul(persp(ty,as),look(eye,tg))}};
 const proj=(p,m=VM)=>{const w=m[3]*p[0]+m[7]*p[1]+m[11]*p[2]+m[15];return[((m[0]*p[0]+m[4]*p[1]+m[8]*p[2]+m[12])/w*.5+.5)*innerWidth,(.5-(m[1]*p[0]+m[5]*p[1]+m[9]*p[2]+m[13])/w*.5)*innerHeight]};
-let ray;window.GND=(cx,cy)=>{const u=(cx/innerWidth*2-1)*ray.ty*ray.as,v=(1-cy/innerHeight*2)*ray.ty,f=nrm(ray.eye.map((q,i)=>q-ray.tg[i])),r=nrm(crs([0,1,0],f)),up=crs(f,r),d=f.map((q,i)=>-q+r[i]*u+up[i]*v),k=-ray.eye[1]/d[1];return[ray.eye[0]+d[0]*k,ray.eye[2]+d[2]*k]};
+let ray;const gnd=(ray,cx,cy)=>{const u=(cx/innerWidth*2-1)*ray.ty*ray.as,v=(1-cy/innerHeight*2)*ray.ty,f=nrm(ray.eye.map((q,i)=>q-ray.tg[i])),r=nrm(crs([0,1,0],f)),up=crs(f,r),d=f.map((q,i)=>-q+r[i]*u+up[i]*v),k=-ray.eye[1]/d[1];return[ray.eye[0]+d[0]*k,ray.eye[2]+d[2]*k]};window.GND=(x,y)=>gnd(ray,x,y);
 const LC=[[-5.9,1.5,-4.0,9.5,4.5,1.5],[5.9,1.5,-4.0,9.5,4.5,1.5],[-6.4,1.5,3.5,9.5,4.5,1.5],[0,4.2,3.4,15,9.6,5.2],[-2.4,4.2,.4,9,6,3.6],[2.4,4.2,.4,9,6,3.6]];
 // ---- the open country: a small flat picture, painted by map.js, seen through weather and a shallow lens
 const MP=prog(QV,$('ms').textContent),mt=gl.createTexture();let mw=0,mh=0;
@@ -138,5 +138,8 @@ window.PRJ2=p=>VM?proj(p):[0,0];
 // where a point of the battlefield will be on the screen, even before the battlefield has been drawn
 window.PRJB=()=>{const m=eyeOf(SCENES.battle,SCENES.battle.cam(),innerWidth/innerHeight).m;return p=>proj(p,m)};
 let cur=null;const curtain=()=>{if(window.NOPAINT||matchMedia('(prefers-reduced-motion:reduce)').matches)return;if(!cur){cur=document.createElement('div');cur.id='cur';cv.after(cur)}cur.classList.remove('go');void cur.offsetWidth;cur.classList.add('go')};
-window.WORLD={use(n){if(NAME===n)return;curtain();NAME=n;SC=SCENES[n];window.EX=window.SHOT=window.DOT=window.FX=[];cam=SC.cam()},get scene(){return NAME},get quality(){return Q},set quality(q){Q=q;size()}};
+window.WORLD={
+ // where the camera of the town has to be for a spot on the ground to lie at a given height of the screen, and how tall somebody is there
+ aim(x,zoom,y,z){const S=SCENES.town,r=eyeOf({up:true,ty:S.ty,pit:S.pit,zoom},[x,0],cv.width/cv.height);return z-gnd(r,innerWidth/2,y)[1]},tall(x,zoom,h){const S=SCENES.town,r=eyeOf({up:true,ty:S.ty,pit:S.pit,zoom},[x,0],cv.width/cv.height);return proj([x,0,0],r.m)[1]-proj([x,h,0],r.m)[1]},
+ use(n){if(NAME===n)return;curtain();NAME=n;SC=SCENES[n];window.EX=window.SHOT=window.DOT=window.FX=[];cam=SC.cam()},get scene(){return NAME},get quality(){return Q},set quality(q){Q=q;size()}};
 }}

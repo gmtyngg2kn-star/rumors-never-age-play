@@ -51,7 +51,7 @@ body:not(.war) #top,body:not(.war) #bar,body:not(.war) #ord{display:none}
 .foot{position:sticky;bottom:0;z-index:2;margin:auto -14px 0;padding:10px 14px 24px;background:linear-gradient(#12141c00,#12141c 11px);display:flex;flex-wrap:wrap;gap:8px;max-height:62vh;overflow-y:auto}.foot>button{flex:1 1 40%}.pg .foot button{border:2px solid #4a4f60;min-height:54px;text-align:center}.pg .foot button.go{border-color:#e2a07e}.pg .foot button.yes{background:#c9a35a;border-color:#ffe2a0;color:#1a1408;padding-block:5px}.foot .yes small{color:#3a2c10!important;margin:0}.pg .foot:has(.yes) [data-a=out]{background:#2b2f3c;border-color:#4a4f60}
 .ev .foot{background:#12141c;box-shadow:0 -10px 10px -4px #12141c;flex-direction:column;flex-wrap:nowrap;margin-top:0}.ev .foot>button{flex:none;text-align:center;padding-block:8px}
 .ev .foot.duo{display:grid;grid-template-columns:1fr 1fr}.ev .foot.duo>button{padding:6px 8px;font-size:16px}.ev .foot.duo>button:last-child:nth-child(odd){grid-column:1/-1}.ev .foot.duo small{font-size:13.5px}
-.pg.ev{justify-content:flex-end;gap:0}#ui.evb{background:linear-gradient(#0b0e1870,#0b0e18a0 45%,#0b0e18e6)}.card{margin:0 -14px;padding:18px 18px 12px;background:#12141c;border-top:3px solid #6b5836;display:flex;flex-direction:column;gap:11px}.who1{display:flex;gap:6px;padding:28px 6px 0;margin-top:auto}.who1 img{width:clamp(76px,22vw,104px);height:auto;aspect-ratio:1;image-rendering:pixelated;background:#262b3aee;border:2px solid #6b5836;border-bottom:0}@media(max-height:700px) and (max-aspect-ratio:1/1){.who1{padding-top:10px}.who1 img{width:clamp(60px,17vw,76px)}}
+.pg.ev{justify-content:flex-end;gap:0}#ui.evb{background:linear-gradient(#0b0e1870,#0b0e18a0 45%,#0b0e18e6)}#ui.evb.scn{background:linear-gradient(#0b0e1800 42%,#0b0e18c0 64%)}.fam .nof{width:52px}.card{margin:0 -14px;padding:18px 18px 12px;background:#12141c;border-top:3px solid #6b5836;display:flex;flex-direction:column;gap:11px}.who1{display:flex;gap:6px;padding:28px 6px 0;margin-top:auto}.who1 img{width:clamp(76px,22vw,104px);height:auto;aspect-ratio:1;image-rendering:pixelated;background:#262b3aee;border:2px solid #6b5836;border-bottom:0}@media(max-height:700px) and (max-aspect-ratio:1/1){.who1{padding-top:10px}.who1 img{width:clamp(60px,17vw,76px)}}
 .tbs{display:flex;gap:5px;position:sticky;top:calc(var(--hh,100px)/var(--fs,1) - 1px);z-index:1;margin:0 -14px;padding:0 14px;background:#12141cf7}.pg .tbs button{flex:1;min-height:46px;padding:4px 6px;text-align:center;font-size:16.5px;background:#1a1d27;color:#c8bb9f;border-bottom:3px solid #2b2f3c;white-space:nowrap}.pg .tbs [aria-selected=true]{color:#f2c46a;border-color:#f2c46a;background:#262a37}.tbs i{font-style:normal;font-size:13px;margin-left:5px;padding:1px 6px;background:#0c0e14;color:#d8c8a2;font-family:system-ui,sans-serif}
 .tp{display:flex;flex-direction:column;gap:12px}.tp[hidden]{display:none}.pg h2{margin:4px 0 0!important}.pg section>h2+div{margin-top:8px}
 .g2{display:grid;grid-template-columns:1fr 1fr;gap:8px}.pg .g2 button{min-height:58px;padding:9px 12px;border:2px solid #3f4454}.pg button.quiet{background:none;border:2px solid #3a3a48;min-height:46px;font-size:15.5px;padding-block:6px}.nw{background:#1a1d27;padding:9px 13px}.pg .nw p{font-size:15.5px;line-height:1.6}
@@ -246,6 +246,7 @@ button:active:not(:disabled){filter:brightness(.84);translate:0 1px}
 <script src="menu.js"></script>
 <script src="intro.js"></script>
 <script src="guide.js"></script>
+<script src="family.js"></script>
 <script src="life.js"></script>
 <script src="hear.js"></script>
 <script id="lib" type="x">#version 300 es
@@ -297,7 +298,7 @@ vec3 field(vec2 w,vec2 px,float d,float e,float o){vec3 c;vec2 id;float n=vn(w*1
 void main(){
  bool sp=K<0.,ot=TW>.5||BG>.5&&abs(BG-5.)>.2;vec4 t;
  if(sp){ // crisp pixels whose edges move smoothly, whatever the zoom
-  vec2 z=vec2(5760.,3152.),q=U*z,s=floor(q+.5),w=max(fwidth(q),1e-4);t=texture(X,(s+clamp((q-s)/w,-.5,.5))/z);if(t.a<.5)discard;t.rgb/=t.a;}
+  vec2 z=vec2(6768.,3152.),q=U*z,s=floor(q+.5),w=max(fwidth(q),1e-4);t=texture(X,(s+clamp((q-s)/w,-.5,.5))/z);if(t.a<.5)discard;t.rgb/=t.a;}
  if(SH){if(K>5.5&&K<19.)discard;o=vec4(1);return;}
  if(DK>.5&&K>7.5&&K<8.5)discard;
  if(K>7.5&&K<19.){ // additive: 8 light shaft, 9 mote, 10 slash
