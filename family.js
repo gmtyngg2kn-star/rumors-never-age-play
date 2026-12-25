@@ -21,8 +21,8 @@ const img=l=>`<img alt="" src="${BATTLE.face(l,0)}">`;
 // ---- what a parent's life leaves in a child: one thing, never two
 const TR={trade:['저울을 읽는 눈','장에서 물건을 6% 싸게 산다'],ruin:['어둠에 익은 눈','횃불이 천천히 닳는다'],win:['싸움터에서 자란 귀','용병들의 공격이 4% 오른다'],fame:['이름값','용병을 20% 싸게 고용한다']};
 const lean=()=>{const s=S(),v={trade:(s.traded||0)/1200,ruin:((s.ruins&&s.ruins.n||0)-(s.ruins0||0))/5,win:s.wins/50,fame:s.fame/80};return Object.keys(v).sort((a,b)=>v[b]-v[a])[0]},has=k=>S()&&S().tr===k;
-// ---- marriage. Somebody met as a grown-up, who has told the captain the truth about themselves; never one of those who were raised here, nor anybody who knew the captain as a child
-const could=p=>{const s=S(),a=G.age(p);return!kidp(p)&&!p.raised&&!p.grown&&!p.kin&&p.hero!==1&&p.sex!==s.sex&&a>=22&&Math.abs(a-me())<=18&&p.rel>=68&&p.fights>=5&&p.evil<70&&(!!p.tru||!G.talk(p))&&!(s.no&&S().m-s.no[p.id]<36)};
+// ---- marriage. Somebody met as a grown-up; never one of those who were raised here, nor anybody who knew the captain as a child
+const could=p=>{const s=S(),a=G.age(p);return!kidp(p)&&!p.raised&&!p.grown&&!p.kin&&p.hero!==1&&p.sex!==s.sex&&a>=22&&Math.abs(a-me())<=18&&p.rel>=52&&p.fights>=3&&p.evil<70&&!(s.no&&S().m-s.no[p.id]<36)};
 const wed=()=>S().wed&&!S().wed.dead?S().wed:null,mine=p=>{const w=wed();return!!(w&&!w.home&&w.id===p.id)};
 const fertile=()=>{const s=S(),w=wed();if(!w)return false;const a=me(),b=yr(w.b);return(s.sex==='f'?a:b)<=44&&(s.sex==='f'?b:a)<=70};
 // home: out of the five, into the small house by the gate
@@ -36,8 +36,8 @@ const gone=(p,to)=>{if(!mine(p))return false;const s=S(),w=s.wed;if(to==='dead')
 const due=k=>(S().fq||[]).some(q=>q.k===k),add=(k,o={})=>{const s=S();(s.fq=s.fq||[]).push({k,...o})};
 const LET=[['마당에 나무를 심었다고 한다. 그늘을 볼 생각은 없단다.','마당에 나무를 심었다. 그늘을 볼 생각은 하지 않았다.',4],['아이들에게 글을 가르친다고 한다. 받침을 자주 틀린단다.','마을 아이들에게 칼 대신 글을 가르쳤다. 받침을 자주 틀렸다.',4],['여관에서 제 이야기를 듣고 있더란다. 아무 말 없이 술값만 냈다고 한다.','여관에서 자기 이야기를 들었다. 아무 말 하지 않고 술값만 냈다.',5],['닭을 기른다고 한다. 이름이 모두 용병들의 이름이란다.','닭을 길렀다. 이름은 모두 용병들의 이름이었다.',5],['비가 올 것을 먼저 안다고 한다. 옛 상처가 알려 준단다.','옛 상처가 비를 먼저 알려주었다. 마을 사람들은 빨래를 걷기 전에 먼저 와서 물었다.',4],['밤에 문 두드리는 소리가 나면 아직도 벽을 본다고 한다. 칼이 걸려 있던 자리다.','밤에 문 두드리는 소리가 나면, 아직도 칼이 있던 자리로 손이 갔다.',5],['문을 잠그지 않는다고 한다. 올 사람이 있단다.','문을 잠그지 않았다. 누가 물으면 올 사람이 있다고 했다.',6]];
 const years=mo=>{const s=S(),y=mo/12,k=s.kid,w=wed(),per=p=>R()<1-Math.pow(1-p,Math.min(3,y));if(s.over||G.GD.on())return;
- if(!w&&!(s.wed&&s.m-s.wed.dead<36)&&me()>=20&&me()<=62&&!due('woo')){const yo=p=>(s.sex==='f'?me():G.age(p))<=41?40:0,a=s.men.filter(could).sort((a,b)=>b.rel+yo(b)-a.rel-yo(a))[0];if(a&&per(.75))add('woo',{id:a.id})}
- if(w&&!k&&fertile()&&s.m-w.m>=9&&!due('born')&&per(.6))add('born');
+ if(!w&&!(s.wed&&s.m-s.wed.dead<36)&&me()>=20&&me()<=62&&!due('woo')){const yo=p=>(s.sex==='f'?me():G.age(p))<=41?40:0,a=s.men.filter(could).sort((a,b)=>b.rel+yo(b)-a.rel-yo(a))[0];if(a&&per(yo(a)||me()>=36?.8:.25))add('woo',{id:a.id})}   // while there is time for a child, whoever could still have one has more of it
+ if(w&&!k&&fertile()&&s.m-w.m>=9&&!due('born')&&per(.8))add('born');
  if(!k&&s.baby&&!s.baby.asked&&s.baby.m<84&&(w?!fertile():me()>=46)){s.baby.asked=1;add('adopt')}
  if(w&&w.home&&yr(w.b)>66&&per((yr(w.b)-64)*.012)){w.dead=s.m;s.news.push(`집에서 기별이 왔다. ${J(w.n,'이')} 먼저 눈을 감았다.`);note(`${J(w.n,'이')} 먼저 눈을 감았다. 집 안의 의자는 두 개 그대로 두었다.`,8);care(-8)}
  if(k){const a=yr(k.b);if(!small(k)&&!k.walks){k.walks=1;add('walk')}if(a>=19&&!k.big){k.big=1;add('grown')}
@@ -48,7 +48,8 @@ const years=mo=>{const s=S(),y=mo/12,k=s.kid,w=wed(),per=p=>R()<1-Math.pow(1-p,M
   const foe=s.gone.find(p=>!p.met&&p.evil>=60&&s.m-p.left>=24);if(!e.safe&&(e.inf>=50||foe)&&per(foe&&e.inf<50?.007:.03)){e.end={a,how:'slain'};let p=foe;if(!p){p=G.mk({n:G.spare(),age:ri(28,44),job:any(['sword','rogue','guard']),evil:86,lv:14});p.left=s.m-60;p.stranger=1;s.gone.push(p)}e.end.by=p.id;e.end.w=p.n;add('slain')}
   else if(a>=99||hit(1-Math.exp(-G.doom(a,e.care)*y))){e.end={a,how:'bed'};add('obit')}}};
 // the next thing on the list, once the captain stands in a street
-const RUN={woo:q=>{const p=by(q.id);return p&&could(p)&&!wed()?woo(p):null},born:()=>born(),walk:()=>walk(),adopt:()=>adopt(),grown:()=>S().kid?grown(S().kid):null,invite:()=>S().kid&&!S().kid.wed&&!S().inv?invite():null,obit:()=>S().elder&&S().elder.end?obit():null,slain:()=>S().elder&&S().elder.end?slain():null};
+// first the truth, then the question: nobody asks before they have told what the rumours leave out
+const RUN={woo:q=>{const p=by(q.id);return!p||!could(p)||wed()?null:G.talk(p)&&!p.tru?G.truth(p):woo(p)},born:()=>born(),walk:()=>walk(),adopt:()=>adopt(),grown:()=>S().kid?grown(S().kid):null,invite:()=>S().kid&&!S().kid.wed&&!S().inv?invite():null,obit:()=>S().elder&&S().elder.end?obit():null,slain:()=>S().elder&&S().elder.end?slain():null};
 const play=()=>{const s=S();if(G.GD.on())return null;if(s.inv&&s.loc===s.inv.town&&!s.at)return()=>feast();
  while(s.fq&&s.fq.length){const q=s.fq[0],r=RUN[q.k];let done=0;const shift=()=>{if(!done){done=1;s.fq=s.fq.filter(x=>x!==q)}};s.fq.shift();const v=r&&probe(q);if(v)return()=>{s.fq.unshift(q);doneQ=shift;save();r(q)}}return null};
 let doneQ=()=>{};const fin=(g=hub)=>()=>{doneQ();doneQ=()=>{};save();g()};
@@ -108,7 +109,8 @@ const take=(h,T,E)=>{const o=S(),k=h.k,wait=Math.max(0,19*12-(o.m-k.b)),dead=!E,
  const away=[],stay=p=>{const a=G.age(p);if(a>=66&&wait)return false;if(o.wed&&o.wed.id===p.id)return true;const q=(p.rel>=45?.94:.62)*(at?.82:1)*Math.pow(.955,wn);return hit(q)};
  let men=[...o.men,...o.cubs].filter(p=>{if(G.age(p)>=14&&(kidp(p)||p.raw)){p.grown=1;delete p.raw;const c=CASTS.C[p.hero];if(kidp(p)||wait)p.job=c?c.j:p.job;G.arm(p)}if(!kidp(p)&&!stay(p)){away.push(p);return false}return true});
  const cubs=men.filter(p=>G.age(p)<8),full=men.filter(p=>!cubs.includes(p));men=full.slice(0,5);cubs.push(...full.slice(5));away.push(...cubs.splice(2));
- men.concat(cubs).forEach(p=>{p.kin=1;p.down=0;p.rel=Math.round(p.rel*.55+20);if(wait>=6)p.w=0;if(wait&&!kidp(p)){p.lv=Math.min(30,p.lv+Math.min(4,wn/3|0));}if(!by1(men.concat(cubs),p.mentor))p.mentor=0});
+ // whoever came to the band when the child was grown already has never seen them small
+ men.concat(cubs).forEach(p=>{p.kin=p.jo!==undefined&&p.jo-k.b>=228?0:1;p.down=0;p.rel=Math.round(p.rel*.55+20);if(wait>=6)p.w=0;if(wait&&!kidp(p)){p.lv=Math.min(30,p.lv+Math.min(4,wn/3|0));}if(!by1(men.concat(cubs),p.mentor))p.mentor=0});
  // one who was still alive in the small house stays there as a grandparent. If the sword is handed on once more there is only one chair in the sun, and nobody waits out nineteen years at ninety
  const pv=o.elder,pa0=pv?yr1(o.m-wait,pv.b):0,stays=pv&&!pv.end&&dead&&pa0+wn<99&&!(wait&&hit(1-Math.exp(-G.doom(pa0+wn,pv.care)*wn))),lastOf=pv&&!stays?pv:null;
  if(lastOf){const a=pv.end?pv.end.a:Math.min(99,Math.round(pa0+(E?0:wn/2)));G.tome({n:pv.n,e:pv.T.e,a,g:pv.T.g,log:[...pv.T.L,{a,t:`${kage(a)}. ${E?'칼이 한 번 더 건네지는 것을 보고, 그해 겨울에 눈을 감았다.':LAST[pv.end?pv.end.how:'bed']}`}]})}
@@ -210,4 +212,4 @@ const street=()=>{const s=S(),o=[],k=kidWith(),w=wed(),e=old(),bk=back();if(bk)o
 const rows=()=>{const s=S(),k=s.kid,w=wed(),e=old(),o=[],r=(l,h,t)=>o.push(`<div class="hr1 fam">${l?img(l):'<i class="nof"></i>'}<div><b>${h}</b><span>${t}</span></div></div>`);if(w)r(spouse(),w.n,`${yr(w.b)}세 · ${w.home?'회색문의 집을 지킨다':'곁에서 함께 싸운다'}`);
  if(k){const a=yr(k.b),b=small(k);r(kidLook(k),k.n,`${CH(k)} · ${a<1?'갓난아이':a+'세'} · ${b?'당신의 등에 업혀 있다':s.inv?`${G.RO.city(s.inv.town)}에서 혼례를 기다린다`:'후계자. 싸우지 않는다'}${k.wed?` · ${J(k.wed.n,'과')} 혼인`:''}`);if(k.kid)r(yr(k.kid.b)>=1?kidLook(k.kid):null,k.kid.n,`${GC(k.kid)} · ${yr(k.kid.b)<1?'갓난아이':yr(k.kid.b)+'세'}`)}
  if(e)r(oldLook(e),e.n,`${e.gp?GP(e.sex):PA(e.sex)} · ${yr(e.b)}세 · 물려주고 회색문에 산다`);const t=s.tr&&TR[s.tr];return(o.length?`<h2>가족</h2><div class="ls">${o.join('')}</div>`:'')+(t?`<p><b class="gl">${t[0]}</b> ${t[1]}</p>`:'')};
-return{years,play,gone,weary,back,mine,wed,kidWith,kidLook,kidSize,heirs,hand:pass,take,last,visit,venge,street,lines,homeward,rows,has,TR,NIGHT,walk,told,feast,settle,could,small,lean,old,yr,word:()=>{const s=S();return(s.gen||1)>1?`${s.gen}대 단장`:''},want:()=>{const s=S();return s.inv?s.inv.town:null},SAY,LET}};
+return{years,play,gone,weary,back,mine,wed,kidWith,kidLook,kidSize,heirs,hand:pass,take,last,visit,venge,street,lines,homeward,rows,has,TR,NIGHT,walk,told,feast,settle,could,small,lean,old,yr,who:e=>e.gp?GP(e.sex):PA(e.sex),word:()=>{const s=S();return(s.gen||1)>1?`${s.gen}대 단장`:''},want:()=>{const s=S();return s.inv?s.inv.town:null},SAY,LET}};
