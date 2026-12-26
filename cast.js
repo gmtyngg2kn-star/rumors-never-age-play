@@ -93,6 +93,9 @@ const LIM=innerWidth<900?24:32,sheet=c=>{const k=c.i+c.v;let a=open.get(k);if(a)
 // ---- faces: all of them are here from the start, in two sheets of small squares
 let FC=null;const FN={};P.faces.keys.split(' ').forEach((k,i)=>FN[k]=i);
 const faceOf=(c,up=0)=>{if(!FC)FC=P.faces.d.map(unpack);const q=FN[c.i+c.v]??FN[c.i+'a'],A=FC[q/208|0],n=q%208,L=lut(c),im=new ImageData(40,40),d=new Uint32Array(im.data.buffer),X=n%26*S,Y=(n/26|0)*S;for(let y=0;y<40;y++)for(let x=0;x<40;x++)if(y+up>=0&&y+up<40)d[y*40+x]=L[A[(Y+y+up)*W+X+x]];return im},cut=c=>P.cut[c.i+c.v]??P.cut[c.i+'a'];
+// ---- one hand laid on a wall, seen from behind, in two breaths (people/touch.js): asked for when somebody goes down to where it is needed. Null while it is on its way, false for those who are never left at a door
+let HK=null,HS=null;const hands=(k,d)=>{HK={};k.split(' ').forEach((q,i)=>HK[q]=i);HS=d;const a=asked.get('touch');if(a&&a!==1)a.ok();asked.set('touch',1);for(const f of seen.slice())f()};
+const touch=(c,b=0)=>{if(!HS){ask('touch','');return null}const q=HK[c.i+c.v]??HK[c.i+'a'];if(q===undefined)return false;const n=q*2+b;if(typeof HS[n/208|0]==='string')HS[n/208|0]=unpack(HS[n/208|0]);const A=HS[n/208|0],m=n%208,L=lut(c),im=new ImageData(S,S),d=new Uint32Array(im.data.buffer),X=m%26*S,Y=(m/26|0)*S;for(let y=0;y<S;y++)for(let x=0;x<S;x++)d[y*S+x]=L[A[(Y+y)*W+X+x]];return im};
 // everybody who is not for hire (tools/people/others.h): where each of them begins. Foes: two with swords, two with shields, two with bows, one who leads
 const OT={dead:54,king:61,bandit:62,lord:69,cap:76,folk:78,town:{home:85,port:87,farm:89,north:91,castle:93},knight:95,bare:96,old:98},AT={sword:0,rogue:0,guard:2,bow:4,mage:4,boss:6};
 const EYEC=28,eyes=new Map();
@@ -101,7 +104,7 @@ window.CASTS={OT,foe:(kind,job,n=0)=>({i:kind==='king'?OT.king:(OT[kind]||OT.dea
  band:kind=>kind==='king'?[{i:OT.king,v:'a'}]:[0,1].flatMap(n=>['sword','guard','bow'].map(j=>CASTS.foe(kind,j,n))).concat(CASTS.foe(kind,'boss')),
  // where the burning eyes are, for each way of facing: dots from the middle and above the feet. Null until the picture is here
  eyes(c){const k=c.i+c.v;let E=eyes.get(k);if(E)return E;const A=sheet(c);if(!A)return null;E=[];for(let d=0;d<8;d++){const X=[],Q=[];for(let x=0;x<S;x++){let n=0,t=0;for(let y=0;y<S;y++){const v=A[(d*S+y)*W+x];if(v&&((v-1)/6|0)===EYEC&&(v-1)%6<5){n++;t+=y}}if(n)X.push([x,n,t])}for(const[x,n,t]of X){const l=Q.at(-1);if(l&&x-l.e<2){l.e=x;l.n+=n;l.x+=x*n;l.t+=t}else Q.push({e:x,n,x:x*n,t})}E.push(Q.filter(q=>q.n>1).map(q=>[q.x/q.n+.5-S/2,S-13-q.t/q.n]))}eyes.set(k,E);return E},
- C,RAISED,TRADE,unpack,lut,sheet,face:faceOf,cut,put:got,
+ C,RAISED,TRADE,unpack,lut,sheet,face:faceOf,cut,put:got,hands,touch,
  // the colours of a head, for pictures that are painted the older way
  hair:i=>P.ink[C[i].g||P.p[i][HAIR]||P.base[HAIR]],skin:i=>P.ink[P.p[i][SKIN]||P.base[SKIN]],on:f=>seen.push(f),
  // the four bodies that nothing is told about, for people whose name is none of the fifty: two men, two women
