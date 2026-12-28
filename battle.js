@@ -136,7 +136,7 @@ const rise=u=>{const L=lord();if(!L||L.hp<=0){u.rise=1e9;return}const busy=new S
 const think=(u,dt)=>{if(u.stop>0){u.stop-=dt;return}if(u.frz>0){u.frz-=dt;if(u.hp>0){u.ox*=.9;u.oy*=.9;return}}u.wall=Math.max(0,u.wall-dt);u.tt=Math.max(0,u.tt-dt);
  u.t+=dt;u.cd-=dt;u.fl=Math.max(0,u.fl-dt*6);u.ox*=Math.pow(.0008,dt);u.oy*=Math.pow(.0008,dt);turnTo(u,dt);
  // the drawn position trails the logical one, which rounds corners and softens starts and stops
- const px=u.rx,py=u.ry,k=1-Math.exp(-dt*11);u.rx+=(u.x-u.rx)*k;u.ry+=(u.y-u.ry)*k;u.vel=Math.hypot(u.rx-px,u.ry-py)/Math.max(dt,.001);u.run+=u.vel*dt;
+ const px=u.rx,py=u.ry,k=1-Math.exp(-dt*(phase==='set'?18:11));u.rx+=(u.x-u.rx)*k;u.ry+=(u.y-u.ry)*k;u.vel=Math.hypot(u.rx-px,u.ry-py)/Math.max(dt,.001);u.run+=u.vel*dt;
  if(u.st==='down'){if(u.shade&&T>u.rise&&phase==='fight')rise(u);return}if(phase==='fight')temper(u,dt);
  if(u.st==='ult'){const m=ULT[u.job];u.spin=(u.job==='sword'||u.job==='elder')&&u.t>.3&&u.t<.72?(u.t-.3)/.42*6.283:0;if(!u.done&&u.t>.42){u.done=1;m.f(u);window.SHK=.07;snd({sword:'whirl',guard:'guard',bow:'bow',mage:'frost',rogue:'shade',boss:'quake',elder:'whirl'}[u.job]||'heavy',u,{must:1,v:1.15,rate:u.job==='mage'?.8:1})}if(u.t<.95)return;u.st='idle';u.spin=0;u.t=0;u.cd=.35}
  if(u.st==='walk'){u.pace=Math.min(1,(u.pace||0)+dt*5);u.go+=dt*SPEED*J(u).sp*(u.spd||1)*u.pace;const q=Math.min(1,u.go/u.len);u.x=u.from[0]+(u.p[0]-u.from[0])*q;u.y=u.from[1]+(u.p[1]-u.from[1])*q;if(q<1)return;u.st='idle'}
@@ -153,13 +153,14 @@ const tick=dt=>{T+=dt;U.forEach(u=>think(u,dt));fx=fx.filter(f=>(f.t+=dt)<(f.L||
  rain=rain.filter(q=>{q.t-=dt;if(q.t>0)return true;fall(q);return false});shafts=shafts.filter(q=>(q.t-=dt)>0);
  shots=shots.filter(q=>{q.t+=dt/q.len;if(q.t<1)return true;land(q);return false});dots=dots.filter(q=>{q.x+=q.vx*dt;q.y+=q.vy*dt;q.vx*=.94;q.vy*=.94;return(q.t-=dt)>0});
  if(phase==='fight'){const a=alive(0).length,b=U.some(u=>u.foe&&!u.shade&&u.hp>0);if(!a||!b){over+=dt;if(over>.7){phase='end';$('go').textContent='결과 보기';$('go').hidden=false;$('spd').hidden=true;won=a>0;say(a?'이겼다':'모두 쓰러졌다');if(BATTLE.sealed)BATTLE.sealed(result(false));if(BATTLE.watch)BATTLE.watch()}}}};
-window.STEP=dt=>{dt*=phase==='fight'?speed:1;if(slow>0){slow-=dt;tick(dt*.35)}else tick(dt);
- window.GRID=phase==='set'?side:0;const hs=held&&from.go?held.p:armed&&sel?sel.p:null;window.CELL=phase!=='set'?null:[...(aim&&okCell(aim)?aim:tip1&&!held?tip1.c:[-9,-9]),...(hs||[-9,-9])];
+window.STEP=dt=>{dt*=phase==='fight'?speed:1;if(slow>0){slow-=dt;tick(dt*.35)}else tick(dt);carry(dt);
+ // the cell they came from, or in the first fight the cell they are asked to go to
+ window.GRID=phase==='set'?side:0;const who=held&&from.go?held:armed&&sel?sel:null,hs=who&&(tip1&&tip1.n===who.n&&aim?tip1.c:who.p);window.CELL=phase!=='set'?null:[...(aim&&okCell(aim)?aim:tip1&&!held?tip1.c:[-9,-9]),...(hs||[-9,-9])];
  window.SHOT=shots.map(q=>{const[x,z]=W(q.x+(q.o.rx-q.x)*q.t,q.y+(q.o.ry-q.y)*q.t),m=q.u.job==='mage';return{x,z:z-.55,a:m?T*9:Math.atan2(-(q.o.ry-q.y)*RZ/1.3,q.o.rx-q.x),l:m?.19:.34,w:m?.045:.035,c:m?[.8,1.7,2.1]:[2.2,2,1.5]}}).concat(shots.filter(q=>q.u.job==='mage').flatMap(q=>{const[x,z]=W(q.x+(q.o.rx-q.x)*q.t,q.y+(q.o.ry-q.y)*q.t),a=T*9;return[{x,z:z-.55,a:a+1.571,l:.19,w:.045,c:[.8,1.7,2.1]},{x,z:z-.55,a:.785,l:.15,w:.15,c:[.05,.30,.52]}]})).concat(shafts.map(q=>{const[x,z]=W(q.x,q.y);return{x,z:z-q.t*9,a:Math.PI/2,l:.38,w:.03,c:[2.3,2.1,1.5]}}));
  window.DOT=dots.map(q=>{const[x,z]=W(q.x,q.y);const c=q.c||[.7,2,2.2],k=Math.min(1,q.t*3.2);return{x,z:z-.45,s:q.s||.05,c:c.map(v=>v*k)}});
  window.EX=U.flatMap(u=>{const d8=((Math.round(-(u.ang+u.spin)/(Math.PI/4))%8)+8)%8,down=u.st==='down';let col;
   if(down)col=22+(u.t<.13?0:u.t<.30?1:u.t<.46?2:3);else if(u.st==='ult'){const t=u.t;col=t<.15?14:t<.30?15:t<.42?16:t<.50?17:t<.72?18:t<.84?20:21}else if(u.st==='atk'){let i=0,s=u.t;while(i<7&&s>SW[i])s-=SW[i++];col=14+i}else if(u.vel>.35)col=6+Math.floor(u.run*11.2/u.s)%8;else col=Math.floor((T+u.x*.7+u.k*.31)*4.5)%6;
-  const L=lunge(u),n=Math.hypot(...u.dir)||1,[ox,oy]=slot(u.k),[x,z]=W(u.rx+u.ox+u.dir[0]/n*L,u.ry+u.oy+u.dir[1]/n*L),b=held===u?{fl:.25}:{};if(u.shade&&down&&u.t>.30)return[];
+  const L=lunge(u),n=Math.hypot(...u.dir)||1,[ox,oy]=slot(u.k),[x,z]=W(u.rx+u.ox+u.dir[0]/n*L,u.ry+u.oy+u.dir[1]/n*L),b=held===u?from.go&&!aim?{dm:.4}:{fl:.25}:hov===u&&phase==='set'?{fl:.16}:{};if(u.shade&&down&&u.t>.30)return[];
   const aside=u.look&&u.look.cast&&col>13&&col<22?-CASTS.shift(u.look.cast)[col-14]*Math.sin(d8*Math.PI/4)/23*.8*u.s:0,me={x:x+aside,z,c:[ox+col*72,oy+d8*72],s:.8*u.s,fl:Math.max(u.fl*.7,u.frz>0&&!down?.28:0),flat:down&&col>23?(col===24?26:32):0,dm:down?Math.min(1,Math.max(0,u.t-.5)*1.4):0,...b};
   // the child on the back moves with them; when they fall it sits beside them
   return u.babe?[me,{...me,z:z+.012,c:[col*72,d8*72],flat:0}]:me});
@@ -203,27 +204,54 @@ const okCell=c=>c[0]>=0&&c[1]>=0&&c[0]<8&&c[1]<8&&mineCell(...c),on=(c,not)=>U.f
 const settle=u=>{u.x=u.p[0];u.y=u.p[1]};
 // '' when nothing changed
 const place=(u,c)=>{if(!okCell(c)||u.p.join()===c.join())return'';const o=on(c,u);if(o){o.p=u.p;settle(o)}u.p=c;settle(u);snd('place',u);return o?`${u.n}, ${o.n} 자리 바꿈`:`${u.n} 이동`};
-// whoever's body is nearest the finger
-const pick=(e,max=42)=>{let b=null,m=max;U.filter(u=>!u.foe).forEach(u=>{const[x,z]=W(u.x,u.y),[px,py]=PRJ2([x,0,z-.8*u.s]),d=Math.hypot(e.clientX-px,e.clientY-py);if(d<m){m=d;b=u}});return b};
-const toCell=(e,c)=>{if(!okCell(c)||on(c))return 42;const[x,z]=W(...c),[px,py]=PRJ2([x,0,z]);return Math.hypot(e.clientX-px,e.clientY-py)};
-let armed=false,aim=null,from=null;   // armed: someone is chosen and the next press says where to; aim: the cell under a drag
-const drop=()=>{if(held)settle(held);held=null;aim=null;from=null;$('c').style.cursor=''};
+// how somebody stands on the glass: their boots, and how far up the head reaches. Where they belong counts, not where they still hurry to it from
+const stand=u=>{const[x,z]=W(u.x,u.y),[px,py]=PRJ2([x,0,z]);return[px,py,py-PRJ2([x,0,z-(u.high||(u.babe?2.02:1.62))*u.s])[1]]};
+// a finger takes whoever's body is nearest. The larger the figures on the screen, the wider it reaches
+const grasp=()=>{const u=U.find(u=>!u.foe);return Math.max(42,u?stand(u)[2]*.56:0)};
+const pick=(e,max=grasp())=>{let b=null,m=max;U.filter(u=>!u.foe).forEach(u=>{const[x,z]=W(u.x,u.y),[px,py]=PRJ2([x,0,z-.8*u.s]),d=Math.hypot(e.clientX-px,e.clientY-py);if(d<m){m=d;b=u}});return b};
+const toCell=(e,c)=>{if(!okCell(c)||on(c))return grasp();const[x,z]=W(...c),[px,py]=PRJ2([x,0,z]);return Math.hypot(e.clientX-px,e.clientY-py)};
+// a mouse takes what it points at: the body from the hat to the boots, whoever stands in front first; then the cell somebody stands on; then the name over a head.
+// When somebody is already chosen, a hat that reaches into an empty cell behind does not get in the way of that cell
+const under=(e,to)=>{const X=e.clientX,Y=e.clientY,free=to&&okCell(to)&&!on(to);let b=null,m=-1e9;
+ for(const u of U)if(!u.foe){const[x,y,h]=stand(u);if(Math.abs(X-x)<h*.36&&Y>y-h*(free?.68:1.03)&&Y<y+h*.1&&y>m){m=y;b=u}}if(b||free)return b;
+ const c=cellAt(e),o=on(c);if(o&&!o.foe)return o;
+ for(const u of U)if(!u.foe){const[x,y,h]=stand(u);if(Math.abs(X-x)<Math.max(30,h*.36)&&Y>y-h-30&&Y<=y-h&&y>m){m=y;b=u}}return b};
+// the cell of ours nearest to a place on the ground, when it is not far outside
+const ours=(x,y,far)=>{let b=null,m=far+.5;for(let c=0;c<8;c++)for(let r=0;r<8;r++)if(mineCell(c,r)){const d=Math.max(Math.abs(x-c),Math.abs(y-r));if(d<m){m=d;b=[c,r]}}return b};
+let armed=false,aim=null,from=null,hov=null,pin=null;   // armed: someone is chosen and the next press says where to; aim: the cell a drag or the mouse points at; hov: who would be taken by a press; pin: where the mouse was when it chose
+const drop=()=>{if(held)settle(held);held=null;aim=null;from=null;hov=null;$('c').style.cursor=''};
+// what the mouse stands over, before anything is pressed. As long as it has not left the place where it chose somebody, it still means them, even if their hat covers the cell behind
+const still=e=>armed&&pin&&Math.hypot(e.clientX-pin[0],e.clientY-pin[1])<8;
+const hover=e=>{if(phase!=='set'||held||e.pointerType==='touch')return;const g=ground(e),to=armed?ours(g[0],g[1]-.08,.6):null;if(still(e))hov=sel;else{pin=null;hov=under(e,to)}aim=armed?hov&&hov!==sel?hov.p:!hov&&to&&!on(to)?to:null:null;$('c').style.cursor=hov?armed?'pointer':'grab':aim?'pointer':''};
+// under a finger the figure keeps its place beside it, so that it can be seen. In the hand of a mouse it comes to the pointer in a tenth of a second, and the cell pointed at is the cell it goes to
+// until the mouse has really gone somewhere it only tugs at them: a slip of the hand is a press. Really means into another cell, or a fifth of a body from where it began
+const gone=(f,c)=>f.gone=f.gone||f.far>=Math.max(12,f.h*.12)&&c.join()!==f.c||f.far>=Math.max(16,f.h*.2);
+const carry=dt=>{if(!held||!from||!from.go||!from.fine)return;if(from.gone)from.k*=Math.exp(-dt*24);held.x=held.rx=from.g[0]+from.ox*from.k;held.y=held.ry=from.g[1]-.14+(from.oy+.14)*from.k};
+const undo=()=>{const h=held&&from&&from.go;if(!h&&!armed)return false;drop();armed=false;sel=null;say(h?'제자리로 돌려놓았어요':HOW);orders();return true};
 addEventListener('DOMContentLoaded',()=>{const cv=$('c');
- cv.addEventListener('pointerdown',e=>{if(phase!=='set'||held||!e.isPrimary||e.button>0)return;const c=cellAt(e),near=pick(e,armed?toCell(e,c):42);
+ cv.addEventListener('pointerdown',e=>{if(phase!=='set'||held||!e.isPrimary||e.button>0)return;const fine=e.pointerType!=='touch',g=ground(e),c=fine?ours(g[0],g[1]-.08,.6)||cellAt(e):cellAt(e),near=fine?still(e)?sel:under(e,armed?c:null):pick(e,armed?toCell(e,c):undefined);
   // second press: an empty cell of ours moves them there. Heads reach into the cell behind, so whichever is nearer the finger wins, the body or the middle of the cell
-  if(armed&&sel&&!near&&okCell(c)&&!on(c)){const t=place(sel,c);armed=false;sel=null;say(t||HOW);orders();return}
-  const u=near||(armed&&on(c)&&!on(c).foe?on(c):pick(e));if(!u){armed=false;sel=null;say(HOW);orders();return}
-  const g=ground(e);held=u;snd('lift',u);from={x:e.clientX,y:e.clientY,go:false,ox:u.x-g[0],oy:u.y-g[1],was:armed?sel:null};cv.setPointerCapture(e.pointerId)});
- cv.addEventListener('pointermove',e=>{if(phase!=='set')return;if(!held){if(e.pointerType==='mouse')cv.style.cursor=pick(e)?'grab':armed&&okCell(cellAt(e))?'pointer':'';return}if(!e.isPrimary)return;
-  if(!from.go){if(Math.hypot(e.clientX-from.x,e.clientY-from.y)<(e.pointerType==='mouse'?5:9))return;from.go=true;armed=false;sel=held;orders();cv.style.cursor='grabbing'}
-  const g=ground(e);held.x=held.rx=g[0]+from.ox;held.y=held.ry=g[1]+from.oy;aim=cellOf(held.x,held.y)});
- cv.addEventListener('pointerup',e=>{if(!held||!e.isPrimary)return;const u=held,f=from;let t='';
-  if(f.go){const c=cellOf(u.x,u.y),ok=okCell(c);t=place(u,c)||(ok?HOW:'우리 진영 안에만 놓을 수 있어요');sel=null;armed=false}
+  if(armed&&sel&&!near&&okCell(c)&&!on(c)){const t=place(sel,c);armed=false;sel=null;say(t||HOW);orders();hover(e);return}
+  const u=near||(fine?null:armed&&on(c)&&!on(c).foe?on(c):pick(e));if(!u){armed=false;sel=null;say(HOW);orders();hover(e);return}
+  held=u;hov=null;aim=null;snd('lift',u);from={x:e.clientX,y:e.clientY,go:false,fine,k:1,g,far:0,h:stand(u)[2],c:cellAt(e).join(),ox:u.x-g[0],oy:u.y-g[1],was:armed?sel:null};cv.setPointerCapture(e.pointerId)});
+ cv.addEventListener('pointermove',e=>{if(phase!=='set')return;if(!held)return hover(e);if(!e.isPrimary)return;
+  const w=Math.hypot(e.clientX-from.x,e.clientY-from.y),g=from.g=ground(e);from.far=Math.max(from.far,w);
+  if(!from.go){if(w<(from.fine?6:9))return;from.go=true;armed=false;sel=held;orders()}
+  if(from.fine)aim=gone(from,cellAt(e))?ours(g[0],g[1]-.08,.6):held.p;else{held.x=held.rx=g[0]+from.ox;held.y=held.ry=g[1]+from.oy;aim=ours(held.x,held.y,.5)}
+  const o=aim&&on(aim,held);hov=o||null;cv.style.cursor=aim?'grabbing':'not-allowed'});
+ cv.addEventListener('pointerup',e=>{if(!held||!e.isPrimary)return;const u=held,f=from,c=aim;let t='';
+  // no hand is perfectly still: whoever slipped a little and is still on the same cell was pressed, not carried
+  if(f.go&&(f.fine?!f.gone:c&&c.join()===u.p.join()&&f.far<Math.max(14,f.h*.2)))f.go=false;
+  if(f.go){t=c?place(u,c)||HOW:'우리 진영 안에만 놓을 수 있어요';sel=null;armed=false}
   else if(f.was&&f.was!==u){t=place(f.was,u.p);sel=null;armed=false}      // pressed one, then another
   else if(f.was===u){sel=null;armed=false;t=HOW}                          // pressed the same one again
-  else{sel=u;armed=true;t=`${J3(u.n)} 옮길 칸이나 자리를 바꿀 동료를 누르세요`}
-  drop();say(t);orders()});
- cv.addEventListener('pointercancel',()=>{if(held){drop();sel=null;armed=false;say(HOW);orders()}});
+  else{sel=u;armed=true;pin=[e.clientX,e.clientY];t=`${J3(u.n)} 옮길 칸이나 자리를 바꿀 동료를 누르세요`}
+  drop();say(t);orders();hover(e)});
+ for(const k of['pointercancel','lostpointercapture'])cv.addEventListener(k,()=>{if(held){drop();sel=null;armed=false;say(HOW);orders()}});
+ cv.addEventListener('pointerleave',()=>{if(!held&&(hov||aim)){hov=null;aim=null;cv.style.cursor=''}});
+ // the right button or Esc puts back whoever is in the hand, or lets go of whoever was chosen
+ cv.addEventListener('mousedown',e=>{if(e.button===2&&phase==='set')undo()});
+ addEventListener('keydown',e=>{if(e.key==='Escape'&&phase==='set'&&!document.body.classList.contains('over')&&undo()){e.preventDefault();e.stopImmediatePropagation()}},true);
  $('go').onclick=()=>{if(phase==='set'){drop();armed=false;phase='fight';sel=null;U.forEach(u=>u.el.classList.remove('s'));$('go').textContent='후퇴';$('spd').hidden=false;sure=0;say(ORD[team][0]+' 명령으로 싸웁니다');orders()}else if(phase==='fight'){if(!sure){sure=1;$('go').textContent='정말 물러날까?';setTimeout(()=>{if(phase==='fight'){sure=0;$('go').textContent='후퇴'}},2500);return}won=false;finish(true)}else if(phase==='end')finish(false)};
  $('spd').onclick=()=>{speed=speed%3+1;$('spd').textContent=speed+'배속'};
  $('opts').onclick=e=>{const o=e.target.dataset.o,j=e.target.dataset.j;if(o){BATTLE.ordered=true;if(sel){sel.ord=o;armed=false;say(HOW)}else{team=o;U.forEach(u=>u.ord=undefined)}orders()}else if(j&&sel){setJob(sel,j);orders()}};
