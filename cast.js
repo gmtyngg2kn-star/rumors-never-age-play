@@ -82,8 +82,9 @@ const ramp=t=>{const a=(P.ink[t]||t).split(' ').map(h=>parseInt(h,16));while(a.l
 const lut=c=>{const k=JSON.stringify(c);let L=LUTS.get(k);if(L)return L;const w=c.baby?c.who:c.i,own=w===undefined?{}:P.p[w],own0=C[w]||{},R={...P.base,...own};if(!own[TRIM])R[TRIM]=R[GOLD];const h=c.hair||own0.g||R[HAIR];R[BEARD]=c.hair||own0.g||own[BEARD]||h;R[HAIR]=h;if(c.v==='c')R[BLADE]=WOODEN;else if(c.blade)R[BLADE]=c.blade;if(c.steel)R[STEEL]=c.steel;if(c.cloth)R[CLO]=c.cloth;if(c.cape)R[CAPE]=c.cape;if(c.baby){R[34]='6a5648 9a8470 c8b498 e8dcc0 fffaea';R[32]='5a1c24 8a2c30 b84a40 d87858 f0a884'}
  if(c.shade)for(const m in R)R[m]=+m===BLADE?'2a2350 4a3f86 7a6cc4 b0a4f0 e6e0ff':'0a0814 120e20 1c1632 2a2148 3c3064';
  if(c.stone)for(const m in R)R[m]=ramp(R[m]).map(v=>{const q=Math.min(1,.12+1.05*((v>>16)*.3+(v>>8&255)*.55+(v&255)*.15)/255),f=(a,b)=>Math.round(a+(b-a)*q);return(f(42,236)<<16|f(40,229)<<8|f(54,214)).toString(16).padStart(6,'0')}).join(' ');
+ if(c.ill&&window.ILL)for(const m in R)R[m]=ramp(R[m]).map(v=>ILL.dye(c.ill,v,c.iz).toString(16).padStart(6,'0')).join(' ');
  L=new Uint32Array(256);for(const m in R){const a=ramp(R[m]);a.push(c.shade?0x5a4a9c:(a[0]>>16)*.55<<16|(a[0]>>8&255)*.55<<8|(a[0]&255)*.55);a.forEach((v,l)=>{const i=1+m*6+l;if(i<256)L[i]=(0xff000000|(v&255)<<16|v&0xff00|v>>16)>>>0})}
- if(LUTS.size>80)LUTS.delete(LUTS.keys().next().value);LUTS.set(k,L);return L};
+ if(LUTS.size>110)LUTS.delete(LUTS.keys().next().value);LUTS.set(k,L);return L};
 // ---- fetching. a: grown, young and child; b: old, and raised to another trade; c: a child on the back
 const FILE=k=>'ayc'.includes(k)?'a':'12'.includes(k)?'c':'b',raw={},asked=new Map(),open=new Map(),seen=[],num=i=>String(i).padStart(2,'0');let base='people/';
 const got=(i,f,o)=>{for(const k in o)raw[i+k]=o[k];const a=asked.get(i+f);if(a&&a!==1)a.ok();asked.set(i+f,1);for(const s of seen.slice())s()};

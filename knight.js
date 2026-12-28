@@ -71,7 +71,7 @@ const play=()=>{const s=S(),k=K();if(off()||s.over)return null;withUs();if(k.win
  while(k.q.length){const[q,n]=k.q[0].split(':'),f={first:!k.fst?first:null,come:k.at?come:null,tell:()=>night(+n),last:()=>left(+n)}[q];if(f)return f;k.q.shift()}return null};
 const done1=(f=hub)=>()=>{K().q.shift();save();f()};
 // ---- pictures
-const SL=k=>k?[(k-1)%2*1872,848+((k-1)>>1)*576]:[1872,0],men=n=>S().men.slice(0,n).map((p,i)=>({look:G.look(p),g:G.gi(p),s:G.size(p),o:SL(2+i),key:2+i}));
+const SL=k=>k?[(k-1)%2*1872,848+((k-1)>>1)*576]:[1872,0],men=n=>S().men.filter(p=>!p.out).slice(0,n).map((p,i)=>({look:G.look(p),g:G.gi(p),s:G.size(p),o:SL(2+i),key:2+i}));
 const SHD=[[2.35,4.75,-.7],[.3,4.55,-.5],[2.75,5.95,-.9],[1.35,3.95,-.6],[3.25,4.45,-.8]],OURS=[[-1.85,5.2,1.1],[-2.1,6.25,1.5],[-1.0,4.7,.9],[-2.65,5.65,1.2]];
 const scene=(t,n,who=BLACK,o={})=>{const M=men(4);G.FAM.show({city:t,empty:1,grim:1,at:[-1.0,5.9,1.5],party:[{look:who,g:0,s:who===BLACK?1.2:1.04,o:SL(0)},...SHD.slice(0,n).map(()=>({look:SHADE,g:0,s:1.1,o:SL(1),key:1})),...M],spots:[[1.2,5.45,-.75],...SHD.slice(0,n),...OURS.slice(0,M.length)],z:n>1?.68:.60,up:who===BLACK?2.45:0,...o})};
 const portrait=l=>`<img alt="" src="${BATTLE.face(l,0)}">`,OLDMAN={cast:{i:CASTS.OT.folk+4,v:'a'}};
@@ -89,10 +89,10 @@ const gate=()=>{const s=S(),k=K(),t=k.at.t,c=city(t),n=5-count(),inside=s.loc===
   {y:()=>{if(can)G.fight({knight:1,l:9,kind:'knight',boss:1,foes:foes(),place:c,town:t,pay:0,mo:0})},n:()=>{fall('back');note(`${NAME} 앞에서 돌아섰다. ${J(c,'은')} 몇 해 동안 문을 닫았다.`,7);save();go('돌아선 길',['종소리가 한 번 났다. 그다음에는 아무 소리도 나지 않았다.','용병들은 안도한 얼굴을 서로 보이지 않으려고 앞만 보고 걸었다.',`<b>${J(c,'은')} 몇 해 동안 문을 닫는다.</b>`],hub)},b:()=>{const[x,y]=MAP.D.gate[t];s.map={x,y};s.goal=null;hub()}});if(!can){const b=document.querySelector('#ui [data-a=y]');if(b)b.disabled=true}};
 // ---- after the fight
 const done=(c,r)=>{const s=S(),k=K(),t=c.town,L=[],n=5-count();s.war=null;if(!k.at)k.at={t,till:s.m};
- if(r.won){s.wins++;const slew=r.units.find(u=>u.slew),p=slew&&s.men.find(q=>q.id===slew.id),w=p&&p.eq&&p.eq.w;if(w)w.kn=(w.kn||0)+1;const ups=s.men.map(q=>G.learn(q,Math.round(190*(q.down?.6:1)))).filter(Boolean);s.men.forEach(q=>{q.rel=cl(q.rel+8,0,100);q.est=cl(q.est+(q.down?4:12),0,100)});G.toll(.04,L);
+ if(r.won){s.wins++;const slew=r.units.find(u=>u.slew),p=slew&&s.men.find(q=>q.id===slew.id),w=p&&p.eq&&p.eq.w;if(w)w.kn=(w.kn||0)+1;const ups=s.men.filter(q=>!q.out).map(q=>G.learn(q,Math.round(190*(q.down?.6:1)))).filter(Boolean);s.men.forEach(q=>{if(q.out)return;q.rel=cl(q.rel+8,0,100);q.est=cl(q.est+(q.down?4:12),0,100)});G.toll(.04,L);
   k.at=null;k.win={t};s.been[t]=1;if(s.loc!==t||s.map)G.RO.enterTown(t);save(1);return go('투구가 떨어졌다',[`${p?w&&w.nick?`${p.n}의 ${J(w.nick,'이')}`:J(p.n,'이'):'누군가의 칼이'} 투구를 쳐 냈다. 쇳소리가 광장을 세 번 굴러갔다.`,n?'서 있던 그림자들이 연기처럼 풀렸다.':'그는 무릎을 꿇었다. 사람처럼.',...L,...(ups.length?[`<div class="ul">${ups.map(u=>`<p>${u}</p>`).join('')}</div>`]:[])],unmask)}
  if(r.flee){G.toll(.2,L);fall('fled');note(`${c.place}에서 ${NAME}를 두고 달아났다. 그는 쫓아오지 않았다.`,6);save(1);return go('물러났다',['그는 쫓아오지 않았다. 쫓아올 필요가 없다는 것처럼.',...L,`<b>${J(c.place,'은')} 몇 해 동안 문을 닫는다.</b>`],hub)}
- care(-8);s.men.forEach(q=>q.est=cl(q.est-6,0,100));G.toll(.24,L);const again=k.lost++,x=learn(0,`${c.place}에서 졌다`);fall('lost');note(`${c.place}에서 ${NAME}에게 졌다. 그는 나를 남겨 두고 걸어서 떠났다.`,9);save(1);
+ care(-8);s.men.forEach(q=>{if(!q.out)q.est=cl(q.est-6,0,100)});G.toll(.24,L);const again=k.lost++,x=learn(0,`${c.place}에서 졌다`);fall('lost');note(`${c.place}에서 ${NAME}에게 졌다. 그는 나를 남겨 두고 걸어서 떠났다.`,9);save(1);
  scene(t,0,BLACK,{party:[{look:BLACK,g:0,s:1.2,o:SL(0)}],spots:[[.75,4.75,-.8]],at:[-.75,5.15,1.4],z:.5,up:2.85});G.FAM.step('이야기할 사람',['모두 쓰러졌다. 그가 칼을 들었다가, 당신을 보고 내렸다.',`<p class="sy">${again?'“또 너군. 이번에는 더 크게 이야기해라.”':'“가서 이야기해라. 조금 부풀려도 된다.”'}</p>`,'그는 걸어서 떠났다. 뛰지도 않았다.'],()=>go('그가 떠난 뒤',[...L,`<b>${J(c.place,'은')} 몇 해 동안 문을 닫는다.</b>`,x].filter(Boolean),hub),undefined,'일어난다')};
 // ---- who it was
 const under=()=>{const s=S(),k=K(),w=k.win,q=k.who;if(w.i)return w;const a=q?yr(q.b):0;if(q&&a<=82)Object.assign(w,{i:q.kin?'kin':'old',n:q.n,sex:q.sex,a,rel:q.rel});else Object.assign(w,{i:'man',sex:hit(.4)?'f':'m',a:ri(38,61),h:ri(0,5),y:ri(8,14),after:q?q.n:''});save();return w};

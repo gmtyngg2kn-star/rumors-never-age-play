@@ -10,7 +10,7 @@ const GEAR=[];let older=null;const plainer=()=>older=older||new Promise(ok=>{con
 // places whose name begins with n are for people who only stand and walk: fourteen squares wide instead of twenty-six
 // a shadow comes apart towards the ground, dot by dot
 const BAY=[0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5],haze=(d,w)=>{for(let y=0;y<576;y++){const k=(y%72-30)/40*16;if(k>0)for(let x=0;x<w;x++)if(BAY[(y&3)*4+(x&3)]<k*.82)d[y*w+x]=0}};
-const wide=k=>(k+'')[0]==='n'?1008:1872,late=new Map(),strips=[],own=(L,at,w)=>{const A=CASTS.sheet(L.cast);if(!A)return false;const Q=CASTS.lut(L.cast),o=new ImageData(w,576),d=new Uint32Array(o.data.buffer);if(w===1872)for(let i=0;i<A.length;i++)d[i]=Q[A[i]];else for(let y=0;y<576;y++)for(let x=0;x<w;x++)d[y*w+x]=Q[A[y*1872+x]];if(L.cast.shade)haze(d,w);UP(o,...at);return true};
+const wide=k=>(k+'')[0]==='n'?1008:1872,late=new Map(),strips=[],own=(L,at,w)=>{const A=CASTS.sheet(L.cast);if(!A)return false;const Q=CASTS.lut(L.cast),o=new ImageData(w,576),d=new Uint32Array(o.data.buffer);if(L.cast.ill)ILL.paint(A,L.cast,d,w);else if(w===1872)for(let i=0;i<A.length;i++)d[i]=Q[A[i]];else for(let y=0;y<576;y++)for(let x=0;x<w;x++)d[y*w+x]=Q[A[y*1872+x]];if(L.cast.shade)haze(d,w);UP(o,...at);return true};
 CASTS.on(()=>{for(const[k,g,at]of[...late.values()])paint(k,g,at);for(let i=strips.length;i--;)if(strips[i]())strips.splice(i,1)});
 const paint=(k,g,at,plain)=>{const L=LOOK[k],to=at||slot(k),id=to+'',w=wide(k);
  if(!plain){if(own(L,to,w)){late.delete(id);return}if(!late.has(id)||late.get(id)[3]!==L){const q=[k,g,at,L];late.set(id,q);UP(new ImageData(w,576),...to);if(!L.cast.baby)setTimeout(()=>{if(late.get(id)===q)plainer().then(()=>{if(late.get(id)===q)paint(k,g,at,1)})},6000)}return}
@@ -30,27 +30,33 @@ let FH=1.01,FA=.98;   // overall enemy toughness and strength
 let PA=[],PF=[];
 let side=1,speed=1,done=null,title='',phase='idle',U=[],fx=[],nums=[],held=null,sel=null,T=0,over=0,team='rush',mark=null;
 const ORD={rush:['총공격','가까운 적에게 바로 달려들어요'],focus:['집중 공격','한 명을 정해 다 같이 쳐요. 그 적에게 피해 +18%'],hold:['버티기','적이 올 때까지 자리를 지키고 피해를 덜 받아요'],guard:['아이 보호','아이 곁을 지키고, 다가온 적부터 막아요']};
-const ord=u=>u.foe?'rush':u.ord||team,big=u=>u.job==='boss'||u.job==='elder';
+const ord=u=>u.foe||u.il==='sea'?'rush':u.ord||team,big=u=>u.job==='boss'||u.job==='elder';
 // the knight who does not grow old (knight.js). What is not known about him stands beside him as shadows of his own shape: cut one down and it gets up again, until he falls himself
 let RISE=7;const lord=()=>U.find(u=>u.job==='elder');
 const turn=(a,d,mine)=>{const e=mine?3-d:4+d;return side===1?[a,e]:side===2?[e,7-a]:side===3?[7-a,7-e]:[7-e,a]};
 // on an upright screen the rows stand further apart, as far as there is room above the orders, so that nobody stands in front of another's face
 let RZ=1.3,G0=1.6;const SCB=window.SCB={zoom:1,y:4.2};const W=(c,r)=>[(c-3.5)*1.3,G0-(r-3.58)*RZ];
-let HD=0;const fit=()=>{const up=innerWidth<innerHeight,V=SCB,hdr=up?90+HD:44,low=up?innerHeight-88-104-8-(ties.size?20:0):innerHeight-8;
+let HD=0;const fit=()=>{const up=innerWidth<innerHeight,V=SCB,hdr=up?90+HD:44,over1=side!==1&&U.some(u=>u.il&&!u.foe)?46:24,low=up?innerHeight-88-104-8-(ties.size?20:0):innerHeight-8;
  // first the wider rows, then closer ones, and only on a very short screen a step back
- for(let z=1;z<1.6;z+=.03)for(let q=up?1.66:1.3;q>=1.299;q-=.03){V.zoom=z;RZ=q;G0=up?-3.5+4*q:1.6;for(const top of up?[4.2,7]:[2.1,3.5])for(V.y=top;V.y>.5;V.y-=.1){const P=PRJB();if(P([0,0,W(0,7)[1]-1.62])[1]-24<hdr)continue;if(P([0,0,G0+4*RZ])[1]<=low){window.CELLZ=[RZ,G0];return}break}}};
+ for(let z=1;z<1.6;z+=.03)for(let q=up?1.66:1.3;q>=1.299;q-=.03){V.zoom=z;RZ=q;G0=up?-3.5+4*q:1.6;for(const top of up?[4.2,7]:[2.1,3.5])for(V.y=top;V.y>.5;V.y-=.1){const P=PRJB();if(P([0,0,W(0,7)[1]-1.62])[1]-over1<hdr)continue;if(P([0,0,G0+4*RZ])[1]<=low){window.CELLZ=[RZ,G0];return}break}}};
 addEventListener('resize',()=>{if(phase!=='idle')fit()});
 const mineCell=(c,r)=>side===1?r<4:side===2?c<4:side===3?r>3:c>3;
 const toward={1:[0,1],2:[1,0],3:[0,-1],4:[-1,0]};
 const J3=w=>w+((w.charCodeAt(w.length-1)-0xAC00)%28>0?'을':'를');
 const say=t=>{$('say').textContent=t};
-const label=u=>{const d=document.createElement('div');d.className='u'+(u.foe?' e':'');d.innerHTML='<span></span><small></small><i><i></i></i>'+(ULT[u.job]?'<i class="m"><i></i></i>':'');d.firstChild.textContent=!u.foe||u.k===6?u.n:'';u.nm=d.firstChild;u.tag=d.children[1];u.bar=d.children[2].firstChild;u.mb=d.children[3]&&d.children[3].firstChild;document.body.append(d);return d};
+// the word under the name: an order of their own, and what ails them unless somebody stands right behind them
+const tagged=(u,f)=>{const t=u.iw&&(!u.bk||u===sel)?u.iw:u.ow||'';if(t===u.tw&&!f)return;u.tw=t;u.tag.textContent=t;u.tag.style.color=t&&t===u.iw?u.ilc:''};
+const label=u=>{const d=document.createElement('div');d.className='u'+(u.foe?' e':'');d.innerHTML='<span></span><small></small><i><i></i></i>'+(ULT[u.job]?'<i class="m"><i></i></i>':'');d.firstChild.textContent=u.foe?u.k===6?u.n:'':u.il==='name'?'……':u.n;u.nm=d.firstChild;u.tag=d.children[1];u.bar=d.children[2].firstChild;u.mb=d.children[3]&&d.children[3].firstChild;document.body.append(d);return d};
 const HOW='끌어서 놓거나, 누른 뒤 옮길 칸을 누르세요',HOW2='그림자는 다시 일어나요. 기사를 노리세요',HOW3='기사 한 명만 노려요. 그에게 피해 +18%';
 const setup=()=>{fit();armed=false;aim=null;const keep={};U.forEach(u=>{if(!u.foe)keep[u.n]=u.ord;u.el.remove()});nums.forEach(q=>q.el.remove());nums=[];fx=[];shots=[];dots=[];rain=[];shafts=[];slow=0;
- U=[...ALLY.map((a,i)=>({...a,foe:0,p:turn(...PA[i],1)})),...FOE.map((a,i)=>({...a,foe:1,p:turn(...PF[i],0)}))].map(u=>{const f=toward[side];const M={},J=JOB[M.job||u.job];return{s:1,...u,...M,base:u.hp,hp:Math.round(u.hp*J.hp*(u.foe?FH:1)),max:Math.round(u.hp*J.hp*(u.foe?FH:1)),pow:u.at*J.at*(u.foe?FA:1),fresh:1,will:null,mana:0,wall:0,tt:0,frz:0,spin:0,ask:.6+Math.random()*1.5,x:u.p[0],y:u.p[1],dir:u.foe?[-f[0],-f[1]]:f,st:'idle',t:Math.random(),cd:Math.random()*.35,fl:0,rx:u.p[0],ry:u.p[1],vx:0,vy:0,run:0,ox:0,oy:0,wait:Math.random()*.3,ang:0,tg:null}});
+ U=[...ALLY.map((a,i)=>({...a,foe:0,p:turn(...PA[i],1)})),...FOE.map((a,i)=>({...a,foe:1,p:turn(...PF[i],0)}))].map(u=>{const f=toward[side];const M={},J=JOB[M.job||u.job];return{s:1,...u,...M,base:u.hp,hp:Math.round(u.hp*J.hp*(u.foe?FH:1)),max:Math.round(u.hp*J.hp*(u.foe?FH:1)),pow:u.at*J.at*(u.foe?FA:1),fresh:1,will:null,mana:0,wall:0,tt:0,frz:0,spin:0,nap:u.il==='frost'?NAP:0,up:0,stf:0,stn:1.7+Math.random()*1.5,stiff:0,ask:.6+Math.random()*1.5,x:u.p[0],y:u.p[1],dir:u.foe?[-f[0],-f[1]]:f,st:'idle',t:Math.random(),cd:Math.random()*.35,fl:0,rx:u.p[0],ry:u.p[1],vx:0,vy:0,run:0,ox:0,oy:0,wait:Math.random()*.3,ang:0,tg:null}});
  U.forEach(u=>{u.ang=Math.atan2(u.dir[0],-u.dir[1]);const o=(keep[u.n]||0);if(!u.foe&&o)u.ord=o});mark=null;
  U.forEach(u=>u.el=label(u));phase='set';over=0;sel=held=null;$('go').textContent='전투 시작';
  say(U.some(u=>u.shade)?HOW2:HOW);orders()};
+// ---- what an illness does (ills.js). frost: asleep for the first six seconds; straw: now and then the body goes stiff and a crow sits down on it; sea: no order is heard, and they run at whoever comes to mind;
+// name: nobody is known to them any more, so that none of the ties count (life.js leaves them out)
+const NAP=6,STIFF=1.7,rouse=u=>{u.nap=0;u.up=.46;u.cd=.2;num(u,'깨어났다','#a9d4ee');snd('stone',u,{v:.7})};
+const stiff=(u,dt)=>{if(u.stf>0){u.t-=dt;u.stf-=dt;if(u.stf<=0){u.stf=0;u.off=.55;u.stn=3.3+Math.random()*2.4;snd('flap',u,{v:.5})}return true}if((u.stn-=dt)>0||u.st==='ult')return false;u.stf=STIFF;u.stiff++;u.hold=u.col||0;u.on=.22;num(u,'굳었다','#f0d27a');snd('caw',u,{v:.8,rate:.94+Math.random()*.16});return true};
 const alive=f=>U.filter(u=>u.foe===f&&u.hp>0),cheb=(a,b)=>Math.max(Math.abs(a.p[0]-b.p[0]),Math.abs(a.p[1]-b.p[1]));
 const num=(u,t,c,big)=>{const el=document.createElement('div');el.className='n'+(big?' b':'');el.textContent=t;if(c)el.style.color=c;document.body.append(el);for(const q of nums)if(q.u===u&&!q.big===!big&&q.t<.6)q.up++;u.nk=((u.nk||0)+1)%3;nums.push({el,u,big,up:0,lift:0,t:big?-.45:0,x:u.rx+(big?0:[-.10,.14,0][u.nk]),y:u.ry})};
 const face=(u,o)=>{const a=Math.round(Math.atan2(o.p[1]-u.p[1],o.p[0]-u.p[0])/(Math.PI/4))*Math.PI/4;u.dir=[Math.round(Math.cos(a)),Math.round(Math.sin(a))]};
@@ -79,7 +85,8 @@ const plan=u=>{if(u.tt>0&&u.by&&u.by.hp>0){const b=u.by;return cheb(b,u)<=reach(
  if(w&&w.k==='idle')return{};
  if(w&&w.k==='kill')return cheb(w.on,u)<=R?{hit:w.on}:{go:path(u,c=>gap(c,w.on)<=R)};
  const stay=inR.includes(u.tg)?u.tg:inR.sort((a,b)=>cheb(a,u)*30+a.hp-cheb(b,u)*30-b.hp)[0],to=(f,n=R)=>({go:path(u,c=>gap(c,f)<=n)}),rush=()=>stay?{hit:stay}:{go:path(u,c=>foes.some(f=>gap(c,f)<=R))};
- if(u.kid){if(inR.length)return{hit:stay};const m=mentor(u);return m&&cheb(m,u)>1?{go:path(u,c=>gap(c,m)<=1&&!foes.some(f=>gap(c,f)<=1))}:{}}
+ if(u.kid){if(inR.length)return{hit:stay};const m=u.il==='sea'?null:mentor(u);return m&&cheb(m,u)>1?{go:path(u,c=>gap(c,m)<=1&&!foes.some(f=>gap(c,f)<=1))}:{}}
+ if(u.il==='sea'&&!u.foe){if(!u.ear||u.ear.hp<=0)u.ear=foes[Math.random()*foes.length|0];if(cheb(u.ear,u)<=R)return{hit:u.ear};const g=to(u.ear);return g.go?g:rush()}
  if(w&&w.k==='alone'){const b=[...foes].sort((a,b)=>b.max-a.max)[0];if(cheb(b,u)<=R)return{hit:b};const g=to(b);return g.go?g:rush()}
  // a rogue slips past the front line toward whoever is weakest at the back
  if(u.job==='rogue'&&u.fresh&&(o==='rush'||o==='focus')){const b=[...foes].sort((a,b)=>reach(b)-reach(a)||a.hp-b.hp)[0];if(cheb(b,u)<=1)return{hit:b};if((u.moves||0)<9){const g=to(b);if(g.go)return g}}
@@ -134,10 +141,12 @@ const turnTo=(u,dt)=>{const g=Math.atan2(u.dir[0],-u.dir[1]);let d=((g-u.ang+Mat
 const begin=(u,n)=>{u.dir=[Math.sign(n[0]-u.p[0]),Math.sign(n[1]-u.p[1])];u.from=[u.x,u.y];u.len=Math.hypot(n[0]-u.x,n[1]-u.y);u.p=n;u.go=0;u.st='walk'};
 const rise=u=>{const L=lord();if(!L||L.hp<=0){u.rise=1e9;return}const busy=new Set(U.filter(o=>o.hp>0).map(o=>o.p.join()));let c=null,m=99;for(let x=0;x<8;x++)for(let y=0;y<8;y++)if(!busy.has(x+','+y)){const d=Math.abs(Math.hypot(x-L.p[0],y-L.p[1])-1.8)+Math.random()*.9;if(d<m){m=d;c=[x,y]}}if(!c)return;u.p=c;u.x=u.rx=c[0];u.y=u.ry=c[1];u.hp=Math.round(u.max*.62);u.st='idle';u.t=0;u.fl=1;u.cd=.5;u.mana=0;u.tg=null;ring(c[0],c[1],22,1.9,[.6,.35,1.25],.55);snd('shade',u,{v:.45,rate:.7})};
 const think=(u,dt)=>{if(u.stop>0){u.stop-=dt;return}if(u.frz>0){u.frz-=dt;if(u.hp>0){u.ox*=.9;u.oy*=.9;return}}u.wall=Math.max(0,u.wall-dt);u.tt=Math.max(0,u.tt-dt);
- u.t+=dt;u.cd-=dt;u.fl=Math.max(0,u.fl-dt*6);u.ox*=Math.pow(.0008,dt);u.oy*=Math.pow(.0008,dt);turnTo(u,dt);
+ u.t+=dt;u.cd-=dt;u.fl=Math.max(0,u.fl-dt*6);if(u.off>0)u.off-=dt;if(u.on>0)u.on-=dt;u.ox*=Math.pow(.0008,dt);u.oy*=Math.pow(.0008,dt);turnTo(u,dt);
  // the drawn position trails the logical one, which rounds corners and softens starts and stops
  const px=u.rx,py=u.ry,k=1-Math.exp(-dt*(phase==='set'?18:11));u.rx+=(u.x-u.rx)*k;u.ry+=(u.y-u.ry)*k;u.vel=Math.hypot(u.rx-px,u.ry-py)/Math.max(dt,.001);u.run+=u.vel*dt;
- if(u.st==='down'){if(u.shade&&T>u.rise&&phase==='fight')rise(u);return}if(phase==='fight')temper(u,dt);
+ if(u.st==='down'){if(u.shade&&T>u.rise&&phase==='fight')rise(u);return}
+ if(u.nap>0){if(phase==='fight'&&(u.nap-=dt)<=0)rouse(u);return}if(u.up>0){u.up-=dt;return}if(u.il==='straw'&&phase==='fight'&&stiff(u,dt))return;
+ if(phase==='fight')temper(u,dt);
  if(u.st==='ult'){const m=ULT[u.job];u.spin=(u.job==='sword'||u.job==='elder')&&u.t>.3&&u.t<.72?(u.t-.3)/.42*6.283:0;if(!u.done&&u.t>.42){u.done=1;m.f(u);window.SHK=.07;snd({sword:'whirl',guard:'guard',bow:'bow',mage:'frost',rogue:'shade',boss:'quake',elder:'whirl'}[u.job]||'heavy',u,{must:1,v:1.15,rate:u.job==='mage'?.8:1})}if(u.t<.95)return;u.st='idle';u.spin=0;u.t=0;u.cd=.35}
  if(u.st==='walk'){u.pace=Math.min(1,(u.pace||0)+dt*5);u.go+=dt*SPEED*J(u).sp*(u.spd||1)*u.pace;const q=Math.min(1,u.go/u.len);u.x=u.from[0]+(u.p[0]-u.from[0])*q;u.y=u.from[1]+(u.p[1]-u.from[1])*q;if(q<1)return;u.st='idle'}
  if(u.st==='atk'){if(!u.done&&u.t>HIT){u.done=1;if(reach(u)>1)loose(u);else{fx.push({u,t:0});snd('swing',u,{v:.7});if(u.tg.hp>0&&cheb(u,u.tg)<=1)hit(u,u.tg);if(u.job==='elder')around(u,u,1).filter(o=>o!==u.tg&&cheb(o,u.tg)<=1).forEach(o=>hit(u,o,.55))}}if(u.t<DUR)return;u.st='idle';u.t=0;u.cd=.25+Math.random()*.3+(J(u).slow||0)}
@@ -153,26 +162,30 @@ const tick=dt=>{T+=dt;U.forEach(u=>think(u,dt));fx=fx.filter(f=>(f.t+=dt)<(f.L||
  rain=rain.filter(q=>{q.t-=dt;if(q.t>0)return true;fall(q);return false});shafts=shafts.filter(q=>(q.t-=dt)>0);
  shots=shots.filter(q=>{q.t+=dt/q.len;if(q.t<1)return true;land(q);return false});dots=dots.filter(q=>{q.x+=q.vx*dt;q.y+=q.vy*dt;q.vx*=.94;q.vy*=.94;return(q.t-=dt)>0});
  if(phase==='fight'){const a=alive(0).length,b=U.some(u=>u.foe&&!u.shade&&u.hp>0);if(!a||!b){over+=dt;if(over>.7){phase='end';$('go').textContent='결과 보기';$('go').hidden=false;$('spd').hidden=true;won=a>0;say(a?'이겼다':'모두 쓰러졌다');if(BATTLE.sealed)BATTLE.sealed(result(false));if(BATTLE.watch)BATTLE.watch()}}}};
+// what sits on them or floats above: always while they are being placed, in the fight only the crow comes and goes
+const ailing=(u,me,col,d8,lies)=>{const c=u.look.cast;if(u.il==='straw'){ILL.lay();const[dx,H]=ILL.crown(c,Math.min(col,21),d8),s=me.s,b={x:me.x+dx/23*s,z:me.z+.03,s},fl=Math.floor(T*11+u.k)%2?'fly':'fly2';if(phase==='set')return[ILL.over(me,c,col,d8,T,u.k)];if(u.off>0){const q=1-u.off/.55;return[{...b,x:b.x-q*1.5,c:ILL.at[fl],up:H-3+q*46}]}if(u.stf>0){if(u.on>0){const q=u.on/.22;return[{...b,x:b.x+q*1.1,c:ILL.at[fl],up:H-3+q*30}]}return[{...b,c:ILL.at[u.k&1?'crow':'crow2'],up:H-3}]}return[]}
+ if(u.il==='frost')return lies&&u.nap>0?[{x:me.x+.46*u.s,z:me.z+.03,s:me.s*1.3,c:ILL.at[(ILL.lay(),(T*1.6+u.k*.4)%2<1)?'zz':'zz2'],up:15+Math.sin(T*1.5)*1.2}]:[];
+ return u.il==='sea'&&phase==='set'?[ILL.over(me,c,Math.min(col,21),d8,T,u.k)]:[]};
 window.STEP=dt=>{dt*=phase==='fight'?speed:1;if(slow>0){slow-=dt;tick(dt*.35)}else tick(dt);carry(dt);
  // the cell they came from, or in the first fight the cell they are asked to go to
  window.GRID=phase==='set'?side:0;const who=held&&from.go?held:armed&&sel?sel:null,hs=who&&(tip1&&tip1.n===who.n&&aim?tip1.c:who.p);window.CELL=phase!=='set'?null:[...(aim&&okCell(aim)?aim:tip1&&!held?tip1.c:[-9,-9]),...(hs||[-9,-9])];
  window.SHOT=shots.map(q=>{const[x,z]=W(q.x+(q.o.rx-q.x)*q.t,q.y+(q.o.ry-q.y)*q.t),m=q.u.job==='mage';return{x,z:z-.55,a:m?T*9:Math.atan2(-(q.o.ry-q.y)*RZ/1.3,q.o.rx-q.x),l:m?.19:.34,w:m?.045:.035,c:m?[.8,1.7,2.1]:[2.2,2,1.5]}}).concat(shots.filter(q=>q.u.job==='mage').flatMap(q=>{const[x,z]=W(q.x+(q.o.rx-q.x)*q.t,q.y+(q.o.ry-q.y)*q.t),a=T*9;return[{x,z:z-.55,a:a+1.571,l:.19,w:.045,c:[.8,1.7,2.1]},{x,z:z-.55,a:.785,l:.15,w:.15,c:[.05,.30,.52]}]})).concat(shafts.map(q=>{const[x,z]=W(q.x,q.y);return{x,z:z-q.t*9,a:Math.PI/2,l:.38,w:.03,c:[2.3,2.1,1.5]}}));
  window.DOT=dots.map(q=>{const[x,z]=W(q.x,q.y);const c=q.c||[.7,2,2.2],k=Math.min(1,q.t*3.2);return{x,z:z-.45,s:q.s||.05,c:c.map(v=>v*k)}});
- window.EX=U.flatMap(u=>{const d8=((Math.round(-(u.ang+u.spin)/(Math.PI/4))%8)+8)%8,down=u.st==='down';let col;
-  if(down)col=22+(u.t<.13?0:u.t<.30?1:u.t<.46?2:3);else if(u.st==='ult'){const t=u.t;col=t<.15?14:t<.30?15:t<.42?16:t<.50?17:t<.72?18:t<.84?20:21}else if(u.st==='atk'){let i=0,s=u.t;while(i<7&&s>SW[i])s-=SW[i++];col=14+i}else if(u.vel>.35)col=6+Math.floor(u.run*11.2/u.s)%8;else col=Math.floor((T+u.x*.7+u.k*.31)*4.5)%6;
+ window.EX=U.flatMap(u=>{const d8=((Math.round(-(u.ang+u.spin)/(Math.PI/4))%8)+8)%8,down=u.st==='down',lies=!down&&(u.nap>0||u.up>0);let col;
+  if(lies)col=u.nap>0?25:22+Math.min(3,Math.floor(u.up/.46*4));else if(u.stf>0)col=u.hold;else if(down)col=22+(u.t<.13?0:u.t<.30?1:u.t<.46?2:3);else if(u.st==='ult'){const t=u.t;col=t<.15?14:t<.30?15:t<.42?16:t<.50?17:t<.72?18:t<.84?20:21}else if(u.st==='atk'){let i=0,s=u.t;while(i<7&&s>SW[i])s-=SW[i++];col=14+i}else if(u.vel>.35)col=6+Math.floor(u.run*11.2/u.s)%8;else col=Math.floor((T+u.x*.7+u.k*.31)*4.5)%6;u.col=col;
   const L=lunge(u),n=Math.hypot(...u.dir)||1,[ox,oy]=slot(u.k),[x,z]=W(u.rx+u.ox+u.dir[0]/n*L,u.ry+u.oy+u.dir[1]/n*L),b=held===u?from.go&&!aim?{dm:.4}:{fl:.25}:hov===u&&phase==='set'?{fl:.16}:{};if(u.shade&&down&&u.t>.30)return[];
-  const aside=u.look&&u.look.cast&&col>13&&col<22?-CASTS.shift(u.look.cast)[col-14]*Math.sin(d8*Math.PI/4)/23*.8*u.s:0,me={x:x+aside,z,c:[ox+col*72,oy+d8*72],s:.8*u.s,fl:Math.max(u.fl*.7,u.frz>0&&!down?.28:0),flat:down&&col>23?(col===24?26:32):0,dm:down?Math.min(1,Math.max(0,u.t-.5)*1.4):0,...b};
+  const aside=u.look&&u.look.cast&&col>13&&col<22?-CASTS.shift(u.look.cast)[col-14]*Math.sin(d8*Math.PI/4)/23*.8*u.s:0,me={x:x+aside,z,c:[ox+col*72,oy+d8*72],s:.8*u.s,fl:Math.max(u.fl*.7,u.frz>0&&!down?.28:0),flat:(down||lies)&&col>23?(col===24?26:32):0,dm:down?Math.min(1,Math.max(0,u.t-.5)*1.4):0,...b};
   // the child on the back moves with them; when they fall it sits beside them
-  return u.babe?[me,{...me,z:z+.012,c:[col*72,d8*72],flat:0}]:me});
+  const L1=u.babe?[me,{...me,z:z+.012,c:[col*72,d8*72],flat:0}]:[me];if(u.il&&!u.foe&&!down)L1.push(...ailing(u,me,lies?25:col,d8,lies));return L1});
  window.FX=fx.map(({u,t,kind,x:X,y:Y,R,L})=>{if(kind){const[x,z]=W(X,Y);return{x,z:z-.2,a:0,k:1,t:t/L,k2:kind,s:1,R}}const[x,z]=W(u.rx+u.dir[0]*.45,u.ry+u.dir[1]*.45);return{x,z:z-.35,a:Math.atan2(-u.dir[1],u.dir[0]),k:t<.12?1:1-(t-.12)/.12,t:t/.24,s:u.s}});
- U.forEach(u=>{const[x,z]=W(u.rx,u.ry),[px,py]=PRJ2([x,0,z]);const hy=headY(u);u.el.style.transform=`translate(${px|0}px,${hy-3|0}px) translate(-50%,-100%)`;if(u.nm.textContent){let back=0,front=0,full=0;for(const v of U)if(v!==u&&v.hp>0){const[a,b]=W(v.rx,v.ry),[qx,qy]=PRJ2([a,0,b]),d=qy-py;if(Math.abs(qx-px)<30){if(d<-14&&d>-(py-hy)*1.45)back=1;if(d>14&&d<(py-hy)*1.6)front=1}if(d>0&&v.nm.textContent&&v.ns!==1&&Math.abs(qx-px)<(u.n.length+v.n.length)*6.5){const y=headY(v);if(y-30<py+20&&y>py)full=1}}const s=back?front?2:full?phase==='set'?0:2:1:0;if(s!==u.ns){u.ns=s;u.nm.style.opacity=s===2?0:1}u.nm.style.transform=s===1?`translateY(${py-hy+(u.mb?24:21)|0}px)`:''}u.el.style.opacity=u.hp>0&&(px||py)?1:0;u.bar.style.width=u.hp/u.max*100+'%';if(u.mb)u.mb.style.width=u.mana+'%'});
+ U.forEach(u=>{if(u.il&&!u.foe){const q=u.il==='straw'&&(phase==='set'||u.stf>0)?.30:u.il==='sea'&&phase==='set'?.36:0;u.lift=(u.lift??q)+(q-(u.lift??q))*(1-Math.exp(-dt*14))}const[x,z]=W(u.rx,u.ry),[px,py]=PRJ2([x,0,z]);const hy=headY(u);u.el.style.transform=`translate(${px|0}px,${hy-3|0}px) translate(-50%,-100%)`;if(u.nm.textContent){let back=0,front=0,full=0;for(const v of U)if(v!==u&&v.hp>0){const[a,b]=W(v.rx,v.ry),[qx,qy]=PRJ2([a,0,b]),d=qy-py;if(Math.abs(qx-px)<30){if(d<-14&&d>-(py-hy)*1.45)back=1;if(d>14&&d<(py-hy)*1.6)front=1}if(d>0&&v.nm.textContent&&v.ns!==1&&Math.abs(qx-px)<(u.n.length+v.n.length)*6.5){const y=headY(v);if(y-30<py+20&&y>py)full=1}}if(u.il&&!u.foe&&!!back!==u.bk){u.bk=!!back;tagged(u)}const s=back?front?2:full?phase==='set'?0:2:1:0;if(s!==u.ns){u.ns=s;u.nm.style.opacity=s===2?0:1}u.nm.style.transform=s===1?`translateY(${py-hy+(u.mb?24:21)+(u.tw?innerWidth>=900&&innerHeight>=600?15:13:0)|0}px)`:''}u.el.style.opacity=u.hp>0&&(px||py)?1:0;u.bar.style.width=u.hp/u.max*100+'%';if(u.mb)u.mb.style.width=u.mana+'%'});
  links();finger(dt);
  nums=nums.filter(q=>{q.t+=dt;q.lift+=(q.up-q.lift)*(1-Math.exp(-dt*16));const[x,z]=W(q.x,q.y),[px,py]=PRJ2([x,1.6,z-1.4]),t=q.t+(q.big?.45:0),k=1-Math.pow(1-Math.min(1,t/.34),3),pop=t<.05?.6+t*18:1+Math.max(0,.5-(t-.05)*4.2);q.el.style.transform=`translate(${px|0}px,${py-k*16-q.lift*(q.big?19:16)|0}px) translate(-50%,0) scale(${(pop*(q.big?1:1-.26*Math.min(1,q.lift))).toFixed(2)})`;q.el.style.opacity=q.t>.5?Math.max(0,1-(q.t-.5)/.18).toFixed(2):1;if(q.t>.68)q.el.remove();return q.t<=.68})};
 // for the very first fight: a finger that shows how somebody is carried from here to there
 let tip1=null,fg=null,ft=0;const finger=dt=>{const u=tip1&&phase==='set'&&!held&&U.find(u=>u.n===tip1.n);if(!u){if(fg)fg.hidden=true;return}if(!fg){fg=document.createElement('div');fg.id='fg';document.body.append(fg)}fg.hidden=false;ft=(ft+dt)%2.6;const[x,z]=W(u.x,u.y),[X,Z]=W(...tip1.c),a=PRJ2([x,0,z-.75*u.s]),b=PRJ2([X,0,Z-.75*u.s]),k=Math.max(0,Math.min(1,(ft-.55)/1.15)),q=k*k*(3-2*k);
  fg.style.transform=`translate(${a[0]+(b[0]-a[0])*q|0}px,${a[1]+(b[1]-a[1])*q|0}px)`;fg.style.opacity=ft<.2?ft*5:ft>2.2?Math.max(0,(2.6-ft)*2.5):1;fg.classList.toggle('dn',ft>.4&&ft<1.95)};
 // names and bars stand over the head: what they may cover is the boots of the row behind, never a face
-const headY=u=>{const[x,z]=W(u.rx,u.ry);return PRJ2([x,0,z-(u.high||(u.babe?2.02:1.62))*u.s])[1]};
+const headY=u=>{const[x,z]=W(u.rx,u.ry);return PRJ2([x,0,z-(u.nap>0?.92:(u.high||(u.babe?2.02:1.62))+(u.lift||0))*u.s])[1]};
 let tags=[];
 const links=()=>{const L=[];if(phase==='set'&&ties.size){const A=U.filter(u=>!u.foe),at=u=>u===held&&from.go&&aim&&okCell(aim)?aim:u.p;
   for(let i=0;i<A.length;i++)for(let j=i+1;j<A.length;j++){const q=tie(A[i],A[j]),a=at(A[i]),b=at(A[j]);if(q&&Math.max(Math.abs(a[0]-b[0]),Math.abs(a[1]-b[1]))<=1)L.push([q,a,b])}}
@@ -186,17 +199,19 @@ const links=()=>{const L=[];if(phase==='set'&&ties.size){const A=U.filter(u=>!u.
   busy.push([...best[3],9]);d.style.transform=`translate(${best[1]|0}px,${best[2]|0}px) translate(-50%,-50%)`})};
 // ---- orders for everyone; tap a mercenary for their own order, class and temper
 let tab='ord';const NOTE=e=>(e>50?'공격력 +'+(e-50)+'%. ':'')+(e<50?'명령을 잘 따라요':e<70?'가끔 제멋대로 굴어요':e<90?'자주 제멋대로 굴어요':'동료를 공격하기도 해요');
-const orders=()=>{const set=phase==='set',u=sel;$('ord').hidden=!set;$('all').hidden=!set||!u;if(!set){if(BATTLE.watch)BATTLE.watch();return}tab='ord';
+const orders=()=>{const set=phase==='set',u=sel;$('ord').hidden=!set;$('all').hidden=!set||!u;if(!set){U.forEach(a=>{if(a.il&&!a.foe){a.iw='';tagged(a,1)}});if(BATTLE.watch)BATTLE.watch();return}tab='ord';
  $('who').textContent=!u?'전체 명령':u.kid?u.n+' · 아이':u.n+' · '+J(u).n;$('tabs').hidden=true;[...$('tabs').children].forEach(b=>b.setAttribute('aria-pressed',b.dataset.t===tab));
  const O=$('opts'),cur=u?u.ord||team:team;
- if(u&&u.kid){O.innerHTML='';$('desc').textContent='아직 명령을 받지 않아요. 스승 뒤에 붙어 있어요'}
+ if(u&&u.il==='sea'&&!u.kid){O.innerHTML=Object.entries(ORD).filter(([k])=>k!=='guard'||kid()).map(([k,v])=>`<button disabled aria-pressed="false">${v[0]}</button>`).join('');$('desc').textContent='“뭐라고요? 파도가 커서 안 들려요.”'}
+ else if(u&&u.kid){O.innerHTML='';$('desc').textContent='아직 명령을 받지 않아요. 스승 뒤에 붙어 있어요'}
  else if(tab==='ord'){O.innerHTML=Object.entries(ORD).filter(([k])=>k!=='guard'||kid()).map(([k,v])=>`<button data-o="${k}" aria-pressed="${k===cur}">${v[0]}</button>`).join('');$('desc').textContent=cur==='focus'&&lord()?HOW3:ORD[cur][1]}
  else if(tab==='job'){O.innerHTML=['sword','guard','bow','mage','rogue'].map(k=>`<button data-j="${k}" aria-pressed="${k===u.job}">${JOB[k].n}</button>`).join('');$('desc').textContent=J(u).d+'. 필살기 '+ULT[u.job].n+': '+ULT[u.job].d}
  else{O.innerHTML=`<label for="ev">악 <b id="evn">${u.evil}</b></label><input id="ev" type="range" min="0" max="100" value="${u.evil}">`;$('desc').textContent=NOTE(u.evil);
   $('ev').oninput=e=>{u.evil=+e.target.value;$('evn').textContent=u.evil;$('desc').textContent=NOTE(u.evil)}}
+ if(u&&u.il&&(u.il!=='sea'||u.kid))$('desc').innerHTML+=`<br><span style="color:${u.ilc}">${u.iln}: ${u.ilt}</span>`;
  if(u&&ties.size){const t=U.filter(v=>v!==u&&tie(u,v)).map(v=>`<span style="color:${tie(u,v).c}">${tie(u,v).n} ${v.n}</span>`);if(t.length)$('desc').innerHTML+='<br>'+t.join(' · ')}
  if(BATTLE.watch)BATTLE.watch();
- U.filter(a=>!a.foe).forEach(a=>{a.tag.textContent=a.ord&&a.ord!==team?ORD[a.ord][0]:'';a.el.classList.toggle('s',a===sel)})};
+ U.filter(a=>!a.foe).forEach(a=>{const o=a.il!=='sea'&&a.ord&&a.ord!==team?ORD[a.ord][0]:'';a.ow=o;a.iw=a.il?a.iln+(o?' · '+o:''):'';tagged(a,1);a.el.classList.toggle('s',a===sel)})};
 const setJob=(u,j)=>{u.job=j;u.hp=u.max=Math.round(u.base*JOB[j].hp);u.pow=u.at*JOB[j].at;paint(u.k,JOB[j].g)};
 // ---- placement. Two ways, mouse or finger: drag someone to a cell, or press someone and then press a cell. Landing on a comrade swaps the two
 const cellOf=(x,y)=>[Math.round(x),Math.round(y)],ground=e=>{const[x,z]=GND(e.clientX,e.clientY);return[x/1.3+3.5,(G0-z)/RZ+3.58]},cellAt=e=>{const g=ground(e);return cellOf(g[0],g[1]-.08)};
@@ -252,7 +267,7 @@ addEventListener('DOMContentLoaded',()=>{const cv=$('c');
  // the right button or Esc puts back whoever is in the hand, or lets go of whoever was chosen
  cv.addEventListener('mousedown',e=>{if(e.button===2&&phase==='set')undo()});
  addEventListener('keydown',e=>{if(e.key==='Escape'&&phase==='set'&&!document.body.classList.contains('over')&&undo()){e.preventDefault();e.stopImmediatePropagation()}},true);
- $('go').onclick=()=>{if(phase==='set'){drop();armed=false;phase='fight';sel=null;U.forEach(u=>u.el.classList.remove('s'));$('go').textContent='후퇴';$('spd').hidden=false;sure=0;say(ORD[team][0]+' 명령으로 싸웁니다');orders()}else if(phase==='fight'){if(!sure){sure=1;$('go').textContent='정말 물러날까?';setTimeout(()=>{if(phase==='fight'){sure=0;$('go').textContent='후퇴'}},2500);return}won=false;finish(true)}else if(phase==='end')finish(false)};
+ $('go').onclick=()=>{if(phase==='set'){drop();armed=false;phase='fight';sel=null;U.forEach(u=>u.el.classList.remove('s'));$('go').textContent='후퇴';$('spd').hidden=false;sure=0;say(ORD[team][0]+' 명령으로 싸웁니다');orders();U.forEach(u=>{if(!u.foe&&u.il==='sea')num(u,'뭐라고요?','#7fc4e8');if(!u.foe&&u.il==='name')num(u,'누구시죠?','#d3cfdb')})}else if(phase==='fight'){if(!sure){sure=1;$('go').textContent='정말 물러날까?';setTimeout(()=>{if(phase==='fight'){sure=0;$('go').textContent='후퇴'}},2500);return}won=false;finish(true)}else if(phase==='end')finish(false)};
  $('spd').onclick=()=>{speed=speed%3+1;$('spd').textContent=speed+'배속'};
  $('opts').onclick=e=>{const o=e.target.dataset.o,j=e.target.dataset.j;if(o){BATTLE.ordered=true;if(sel){sel.ord=o;armed=false;say(HOW)}else{team=o;U.forEach(u=>u.ord=undefined)}orders()}else if(j&&sel){setJob(sel,j);orders()}};
  $('tabs').onclick=e=>{if(e.target.dataset.t){tab=e.target.dataset.t;orders()}};
@@ -268,7 +283,7 @@ const dress=(k,look,g,at)=>{if(window.NOPAINT)return;   // tests that never look
 // one after the other, so that a square full of people does not stop the picture for a moment
 // where every frame takes long, more of them at a time, or the last would come many seconds after the first
 const line1=[];let busy=0,lap=0;const soon=(...a)=>{line1.push(a);if(!busy){busy=1;lap=performance.now();const go=()=>{const t=performance.now(),room=Math.min(140,(t-lap)*.4);do{const q=line1.shift();if(!q){busy=0;return}dress(...q.slice(0,4));q[4]&&q[4]()}while(line1.length&&performance.now()-t<room);lap=performance.now();setTimeout(go,line1.length?12:0)};setTimeout(go,0)}},unsoon=()=>{line1.length=0};
-const result=flee=>({won,flee,units:U.filter(u=>!u.foe).map(u=>({id:u.id,down:u.hp<=0,by:u.by&&(u.by.n||u.by),byOwn:u.byOwn,saves:u.saves||0,kills:u.kills||0,betray:u.betray,wild:u.wild,...(u.slew?{slew:1}:{})}))});
+const result=flee=>({won,flee,units:U.filter(u=>!u.foe).map(u=>({id:u.id,down:u.hp<=0,by:u.by&&(u.by.n||u.by),byOwn:u.byOwn,saves:u.saves||0,kills:u.kills||0,betray:u.betray,wild:u.wild,...(u.slew?{slew:1}:{}),...(u.stiff?{stiff:u.stiff}:{})}))});
 const finish=flee=>{const res=result(flee);leave();const f=done;done=null;f&&f(res)};
 const leave=()=>{phase='idle';tags.forEach(d=>d.hidden=true);U.forEach(u=>u.el.remove());nums.forEach(q=>q.el.remove());U=[];nums=[];fx=[];shots=[];dots=[];rain=[];shafts=[];document.body.classList.remove('war');orders()};
 const high=l=>l&&l.cast?CASTS.tall(l.cast)/23*.8+.03:0;
